@@ -2,7 +2,7 @@
 
 .app-page.playlist-page {
   min-height: 100vh;
-  background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f1624 100%);
+  background: var(--app-bg-gradient);
   padding: 0;
 }
 

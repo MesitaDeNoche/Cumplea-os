@@ -10,10 +10,7 @@ export default function ProhibidoPage() {
   return (
     <ProtectedRoute>
       <Navigation />
-      <div className="module-page" style={{ 
-        background: 'linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 50%, #1a1a1a 100%)',
-        minHeight: '100vh'
-      }}>
+      <div className="module-page">
         <div className="module-page__content" style={{ 
           maxWidth: '1100px', 
           paddingTop: '4rem',

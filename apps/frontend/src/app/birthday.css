@@ -207,7 +207,7 @@ html {
 
 .birthday-page {
     font-family: var(--font-sans);
-    background: #3b0764;
+    background: linear-gradient(150deg, #b57bee 0%, #9333ea 45%, #7e22ce 100%);
     color: var(--text-light);
     overflow-x: hidden;
     min-height: 100vh;
@@ -249,7 +249,7 @@ html {
     justify-content: center;
     text-align: center;
     padding: 4rem 1.5rem;
-    background: radial-gradient(ellipse at 50% 0%, #9333ea 0%, #5b0f9e 40%, #3b0764 100%);
+    background: radial-gradient(ellipse at 50% 0%, #c084fc 0%, #9333ea 45%, #7e22ce 100%);
     overflow: hidden;
     z-index: 1;
 }
@@ -1466,7 +1466,7 @@ html {
     position: relative;
     z-index: 1;
     padding: 6rem 1.5rem 5rem;
-    background: radial-gradient(ellipse at 50% 100%, #9333ea 0%, #5b0f9e 50%, #3b0764 100%);
+    background: radial-gradient(ellipse at 50% 100%, #c084fc 0%, #9333ea 50%, #7e22ce 100%);
     text-align: center;
 }
 

@@ -60,10 +60,7 @@ export default function BovedaPage() {
   return (
     <ProtectedRoute>
       <Navigation />
-      <div className="module-page" style={{ 
-        background: 'linear-gradient(135deg, #0f1624 0%, #1a1a2e 50%, #16213e 100%)',
-        minHeight: '100vh'
-      }}>
+      <div className="module-page">
         <div style={{ 
           maxWidth: '1400px', 
           margin: '0 auto',

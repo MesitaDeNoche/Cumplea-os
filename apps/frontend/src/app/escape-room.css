@@ -4,7 +4,7 @@
 
 .escape-room {
   min-height: 100vh;
-  background: linear-gradient(180deg, #0d0d1a 0%, #1a0a2e 50%, #0d0d1a 100%);
+  background: var(--app-bg-gradient);
   padding: 2rem 1rem;
   font-family: var(--app-font-sans);
   display: flex;
