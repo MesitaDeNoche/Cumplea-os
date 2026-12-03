@@ -239,6 +239,11 @@ export default function EscapeRoomPage() {
     setTimeout(() => {
       if (roomIndex + 1 >= TOTAL_ROOMS) {
         // All rooms done — show final screen with hearts
+        try {
+          localStorage.setItem('escape_room_completed', 'true');
+        } catch {
+          // ignore storage errors
+        }
         setShowHearts(true);
         setCompleted(true);
       } else {
@@ -302,6 +307,11 @@ export default function EscapeRoomPage() {
       setCodeState('success');
       setFeedback('¡Código correcto! 🔓');
       setTimeout(() => {
+        try {
+          localStorage.setItem('escape_room_completed', 'true');
+        } catch {
+          // ignore storage errors
+        }
         setShowHearts(true);
         setCompleted(true);
       }, 900);
