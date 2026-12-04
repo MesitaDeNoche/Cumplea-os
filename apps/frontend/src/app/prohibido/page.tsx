@@ -2,6 +2,7 @@
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Navigation from '@/components/layout/Navigation';
+import AsciiGiftModal from '@/components/prohibido/AsciiGiftModal';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
 
@@ -14,7 +15,7 @@ export default function ProhibidoPage() {
   const [unlocked, setUnlocked] = useState(false);
   const [keyInput, setKeyInput] = useState('');
   const [keyError, setKeyError] = useState('');
-  const [videoUrl, setVideoUrl] = useState('');
+  const [giftOpen, setGiftOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -285,91 +286,55 @@ export default function ProhibidoPage() {
                 boxShadow: '0 18px 50px rgba(35, 10, 75, 0.35)',
                 marginBottom: '2.25rem',
                 animation: 'fadeInUp 1s ease 0.15s both',
+                display: 'flex',
+                justifyContent: 'center',
               }}
             >
-              {videoUrl ? (
-                <div
-                  style={{
-                    position: 'relative',
-                    width: '100%',
-                    aspectRatio: '16/9',
-                    borderRadius: '16px',
-                    overflow: 'hidden',
-                    background: '#1a0738',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    marginBottom: '1.25rem',
-                  }}
+              <div
+                style={{
+                  position: 'relative',
+                  width: '100%',
+                  maxWidth: '400px',
+                  aspectRatio: '9/16',
+                  borderRadius: '18px',
+                  overflow: 'hidden',
+                  background: '#1a0738',
+                  border: '1px solid rgba(255, 255, 255, 0.24)',
+                  boxShadow: '0 12px 36px rgba(20, 6, 45, 0.45)',
+                }}
+              >
+                <video
+                  src="/videos/prohibido.mp4"
+                  controls
+                  playsInline
+                  preload="metadata"
+                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                 >
-                  <video
-                    src={videoUrl}
-                    controls
-                    autoPlay
-                    style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  >
-                    Tu navegador no soporta la reproducción de videos.
-                  </video>
-                </div>
-              ) : (
-                <div
-                  style={{
-                    width: '100%',
-                    aspectRatio: '16/9',
-                    borderRadius: '16px',
-                    border: '1.5px dashed rgba(255, 255, 255, 0.3)',
-                    background: 'rgba(255, 255, 255, 0.06)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: '1.25rem',
-                    padding: '2rem',
-                    textAlign: 'center',
-                  }}
-                >
-                  <div>
-                    <div style={{ fontSize: '3.5rem', marginBottom: '0.85rem' }}>🎬</div>
-                    <p
-                      style={{
-                        color: '#ffffff',
-                        fontFamily: 'var(--app-font-serif)',
-                        fontSize: '1.2rem',
-                        marginBottom: '0.45rem',
-                      }}
-                    >
-                      Un espacio para los recuerdos que no fueron
-                    </p>
-                    <p
-                      style={{
-                        color: '#e9d5ff',
-                        fontSize: '0.9rem',
-                        fontStyle: 'italic',
-                      }}
-                    >
-                      Ingresa la URL del video abajo para reproducirlo aquí
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Input para URL del video */}
-              <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                <input
-                  type="text"
-                  placeholder="URL del video (MP4, WebM, MOV...)"
-                  value={videoUrl}
-                  onChange={(e) => setVideoUrl(e.target.value)}
-                  className="botiquin__note-input"
-                  style={{ flex: 1, minWidth: '220px' }}
-                />
-                {videoUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setVideoUrl('')}
-                    className="mood-btn"
-                  >
-                    Limpiar
-                  </button>
-                )}
+                  Tu navegador no soporta la reproducción de videos.
+                </video>
               </div>
+            </div>
+
+            {/* Botón limpio debajo del video */}
+            <div
+              style={{
+                textAlign: 'center',
+                marginBottom: '2.25rem',
+                animation: 'fadeInUp 1s ease 0.22s both',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setGiftOpen(true)}
+                className="mood-btn mood-btn--primary"
+                style={{
+                  padding: '0.9rem 2rem',
+                  fontSize: '1rem',
+                  boxShadow: '0 10px 28px rgba(46, 16, 101, 0.32)',
+                }}
+              >
+                💌 Hay algo más para ti
+              </button>
             </div>
 
             {/* Nota poética final */}
@@ -407,6 +372,8 @@ export default function ProhibidoPage() {
           </div>
         </div>
       </div>
+
+      <AsciiGiftModal open={giftOpen} onClose={() => setGiftOpen(false)} />
     </ProtectedRoute>
   );
 }
