@@ -20,59 +20,27 @@ export default function Navigation() {
   const pathname = usePathname();
   const { logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isDesktop, setIsDesktop] = useState(false);
+  
+
+  const closeMenu = () => setMenuOpen(false);
 
   useEffect(() => {
-    const checkDesktop = () => {
-      const desktop = window.innerWidth >= 1024;
-      setIsDesktop(desktop);
-      
-      // En desktop, inicialmente cerrado
-      if (desktop) {
-        setMenuOpen(false);
-      }
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
     };
-    
-    checkDesktop();
-    window.addEventListener('resize', checkDesktop);
-    
-    return () => window.removeEventListener('resize', checkDesktop);
-  }, []);
-
-  const handleToggle = () => {
-    setMenuOpen(!menuOpen);
-  };
-
-  const handleMouseEnter = () => {
-    if (isDesktop) {
-      setMenuOpen(true);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    if (isDesktop) {
-      setMenuOpen(false);
-    }
-  };
-
-  const handleLinkClick = () => {
-    // En mobile, cerrar el menú
-    if (!isDesktop) {
-      setMenuOpen(false);
-    }
-    // En desktop, también cerrar después de hacer clic
-    else {
-      setMenuOpen(false);
-    }
-  };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   return (
     <>
       {/* Hamburger button */}
       <button
         className="nav-hamburger"
-        onClick={handleToggle}
-        onMouseEnter={handleMouseEnter}
+        onClick={() => setMenuOpen(open => !open)}
+        aria-expanded={menuOpen}
+        aria-controls="site-navigation"
         aria-label="Menú de navegación"
       >
         <span className={`nav-hamburger__line${menuOpen ? ' open' : ''}`} />
@@ -83,8 +51,9 @@ export default function Navigation() {
       {/* Sidebar */}
       <nav 
         className={`nav-sidebar${menuOpen ? ' nav-sidebar--open' : ''}`}
-        onMouseEnter={handleMouseEnter}
-        onMouseLeave={handleMouseLeave}
+        id="site-navigation"
+        inert={!menuOpen}
+        aria-label="Navegación principal"
       >
         <div className="nav-sidebar__header">
           <span className="nav-sidebar__logo">💜</span>
@@ -97,7 +66,8 @@ export default function Navigation() {
               <Link
                 href={mod.path}
                 className={`nav-sidebar__link${pathname === mod.path ? ' nav-sidebar__link--active' : ''}`}
-                onClick={handleLinkClick}
+                onClick={closeMenu}
+                aria-current={pathname === mod.path ? "page" : undefined}
               >
                 <span className="nav-sidebar__icon">{mod.icon}</span>
                 <span className="nav-sidebar__label">{mod.name}</span>
@@ -111,8 +81,7 @@ export default function Navigation() {
         </button>
       </nav>
 
-      {/* Overlay for mobile only */}
-      {!isDesktop && menuOpen && <div className="nav-overlay" onClick={() => setMenuOpen(false)} />}
+      {menuOpen && <div className="nav-overlay" onClick={closeMenu} aria-hidden="true" />}
     </>
   );
 }

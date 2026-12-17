@@ -26,8 +26,7 @@ export default function Carousel() {
   const [current, setCurrent] = useState(0);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalCurrent, setModalCurrent] = useState(0);
-  const [modalImgOpacity, setModalImgOpacity] = useState(1);
-  const autoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [paused, setPaused] = useState(false);
   const touchStartXRef = useRef(0);
   const total = slides.length;
 
@@ -35,59 +34,37 @@ export default function Carousel() {
     setCurrent(((index % total) + total) % total);
   }, [total]);
 
-  // Auto-play
   useEffect(() => {
-    autoTimerRef.current = setInterval(() => {
-      setCurrent(prev => (prev + 1) % total);
-    }, 5000);
-    return () => {
-      if (autoTimerRef.current) clearInterval(autoTimerRef.current);
-    };
-  }, [total]);
+    if (paused || modalOpen || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = setTimeout(() => setCurrent(previous => (previous + 1) % total), 5000);
+    return () => clearTimeout(timer);
+  }, [current, modalOpen, paused, total]);
 
-  const resetAuto = useCallback(() => {
-    if (autoTimerRef.current) clearInterval(autoTimerRef.current);
-    autoTimerRef.current = setInterval(() => {
-      setCurrent(prev => (prev + 1) % total);
-    }, 5000);
-  }, [total]);
+  const handlePrev = () => goTo(current - 1);
+  const handleNext = () => goTo(current + 1);
 
-  const handlePrev = () => { goTo(current - 1); resetAuto(); };
-  const handleNext = () => { goTo(current + 1); resetAuto(); };
-
-  // Modal
   const openModal = (index: number) => {
     setModalCurrent(((index % total) + total) % total);
-    setModalImgOpacity(1);
     setModalOpen(true);
-    document.body.style.overflow = 'hidden';
   };
+  const closeModal = () => setModalOpen(false);
+  const modalGoTo = (index: number) => setModalCurrent(((index % total) + total) % total);
 
-  const closeModal = () => {
-    setModalOpen(false);
-    document.body.style.overflow = '';
-  };
-
-  const modalGoTo = (index: number) => {
-    const next = ((index % total) + total) % total;
-    setModalImgOpacity(0);
-    setTimeout(() => {
-      setModalCurrent(next);
-      setModalImgOpacity(1);
-    }, 180);
-  };
-
-  // Keyboard handling for modal
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (!modalOpen) return;
-      if (e.key === 'Escape') closeModal();
-      if (e.key === 'ArrowLeft') modalGoTo(modalCurrent - 1);
-      if (e.key === 'ArrowRight') modalGoTo(modalCurrent + 1);
+    if (!modalOpen) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setModalOpen(false);
+      if (event.key === 'ArrowLeft') setModalCurrent(previous => (previous + total - 1) % total);
+      if (event.key === 'ArrowRight') setModalCurrent(previous => (previous + 1) % total);
     };
     document.addEventListener('keydown', handleKey);
-    return () => document.removeEventListener('keydown', handleKey);
-  });
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.body.style.overflow = overflow;
+    };
+  }, [modalOpen, total]);
 
   // Touch swipe for carousel track
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -97,7 +74,6 @@ export default function Carousel() {
     const diff = touchStartXRef.current - e.changedTouches[0].clientX;
     if (Math.abs(diff) > 50) {
       goTo(diff > 0 ? current + 1 : current - 1);
-      resetAuto();
     }
   };
 
@@ -109,7 +85,7 @@ export default function Carousel() {
           <p>Cada foto guarda una historia que atesoro en el corazón</p>
         </div>
 
-        <div className="carousel-wrapper">
+        <div className="carousel-wrapper" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
           <button className="carousel-btn carousel-btn--prev" onClick={handlePrev} aria-label="Foto anterior">‹</button>
 
           <div className="carousel-track-container">
@@ -158,7 +134,8 @@ export default function Carousel() {
               key={i}
               className={`carousel-dot${i === current ? ' active' : ''}`}
               aria-label={`Ir a la foto ${i + 1}`}
-              onClick={() => { goTo(i); resetAuto(); }}
+              aria-current={i === current ? "true" : undefined}
+              onClick={() => goTo(i)}
             />
           ))}
         </div>
@@ -171,7 +148,9 @@ export default function Carousel() {
         className={`photo-modal${modalOpen ? ' open' : ''}`}
         id="photoModal"
         role="dialog"
-        aria-modal="true"
+        inert={!modalOpen}
+        aria-hidden={!modalOpen}
+        aria-modal={modalOpen}
         aria-label="Foto en pantalla completa"
         onClick={(e) => { if (e.target === e.currentTarget) closeModal(); }}
       >
@@ -184,7 +163,8 @@ export default function Carousel() {
             <img
               src={slides[modalCurrent].img}
               alt={`Foto ${modalCurrent + 1}`}
-              style={{ opacity: modalImgOpacity, transition: 'opacity 0.18s ease' }}
+              key={modalCurrent}
+              className="photo-modal__image-refresh"
             />
           </div>
 

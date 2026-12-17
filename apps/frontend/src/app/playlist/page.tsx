@@ -3,7 +3,8 @@
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Navigation from '@/components/layout/Navigation';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 
 interface Song {
   id: string;
@@ -84,7 +85,7 @@ const songs: Song[] = [
     titulo: 'Ama de mi sol',
     artista: 'Milo J',
     contenido: 'Esta canción la elegí porque a pesar de ya no ser esa persona que está a mi lado como pareja, yo te sigo considerando parte de mi y la dueña de mi sol y mi corazón y ese puesto va a ser irremplazable, nadie más podrá dominar ese lugar al que llegaste tú',
-    portada: '/images/playlist-covers/la vida.jpg',
+    portada: '/images/playlist-covers/La vida.jpg',
     spotifyUrl: 'https://open.spotify.com/intl-es/track/4GKm1QaEr1tqJwUM0EsUl3?si=de33c63c66524a6a'
   },
   {
@@ -124,7 +125,7 @@ const songs: Song[] = [
     titulo:'Con Los Dos En La Cabeza',
     artista:'Pedro Guerra, Cruzzi',
     contenido:'Obviamente esta canción no podía faltar, siempre sin importar que hice las cosas con los dos en la cabeza, habia algunas situaciones donde mi ego fue más grande y me arrepiento totalmente de eso, pero siempre para mi fuiste primero aunque no lo creas y aunque muchas veces no se notara',
-    portada:'/images/playlist-covers/cruzzi.jpg',
+    portada:'/images/playlist-covers/Cruzzi.jpg',
     spotifyUrl:'https://open.spotify.com/intl-es/track/4hmXvsOKB49B0hcOfMXVAi?si=ade0512fe43a4ce2'
   },
   {
@@ -137,121 +138,91 @@ const songs: Song[] = [
   },
 ];
 
+function SongCover({ song }: { song: Song }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? <span className="song-card__cover-fallback" aria-hidden="true">🎵</span> :
+    <Image src={song.portada} alt="" fill sizes="(max-width: 600px) 50vw, 300px"
+      onError={() => setFailed(true)} />;
+}
+
 export default function PlaylistPage() {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const open = selectedSong !== null;
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+    };
+  }, [open]);
+
+  const trackId = selectedSong?.spotifyUrl.match(/\/track\/([A-Za-z0-9]{22})(?:[/?#]|$)/)?.[1];
 
   return (
     <ProtectedRoute>
       <Navigation />
-      <div className="app-page playlist-page">
+      <main className="app-page playlist-page">
         <div className="playlist-container">
           <Link href="/dashboard" className="playlist-page__back">← Volver al Dashboard</Link>
-          
-          <div className="playlist-header">
+          <header className="playlist-header">
             <h1 className="playlist-header__title">🎵 Canciones que me recuerdan a ti</h1>
             <p className="playlist-header__subtitle">
               Cada canción tiene un momento especial y un mensaje para ti
             </p>
-          </div>
-
-          {/* Song Grid */}
+          </header>
           <div className="playlist-grid">
-            {songs.map((song) => (
-              <div 
-                key={song.id}
-                className="song-card"
-                onClick={() => setSelectedSong(song)}
-              >
+            {songs.map(song => (
+              <button key={song.id} className="song-card" type="button" onClick={() => setSelectedSong(song)}>
                 <div className="song-card__cover">
-                  <img
-                    src={song.portada} 
-                    alt={`${song.titulo} - ${song.artista}`}
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent && !parent.querySelector('.song-card__cover-fallback')) {
-                        const fallback = document.createElement('div');
-                        fallback.className = 'song-card__cover-fallback';
-                        fallback.innerHTML = '<span class="song-card__cover-icon">🎵</span>';
-                        parent.appendChild(fallback);
-                      }
-                    }}
-                  />
+                  <SongCover song={song} />
                   <div className="song-card__overlay">
-                    <span className="song-card__view-btn">Ver mensaje 💜</span>
+                    <span className="song-card__view-btn">▶ Escuchar y leer</span>
                   </div>
                 </div>
                 <div className="song-card__info">
                   <h3 className="song-card__title">{song.titulo}</h3>
                   <p className="song-card__artist">{song.artista}</p>
+                  <span className="song-card__listen">▶ Escuchar canción</span>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
-
-          {/* Próximamente */}
           <div className="playlist-coming-soon">
-            <span className="playlist-coming-soon__icon">🎶</span>
-            <p className="playlist-coming-soon__text">
-              Próximamente más canciones...
-            </p>
-            <p className="playlist-coming-soon__sub">
-              Son demasiadas y cada una merece su momento 💜
-            </p>
+            <span className="playlist-coming-soon__icon" aria-hidden="true">🎶</span>
+            <p className="playlist-coming-soon__text">Próximamente más canciones...</p>
+            <p className="playlist-coming-soon__sub">Son demasiadas y cada una merece su momento 💜</p>
           </div>
-
-          {/* Modal with song details */}
           {selectedSong && (
-            <div className="song-modal" onClick={() => setSelectedSong(null)}>
-              <div className="song-modal__content" onClick={(e) => e.stopPropagation()}>
-                <button 
-                  className="song-modal__close"
-                  onClick={() => setSelectedSong(null)}
-                >
-                  ✕
-                </button>
-                
-                <div className="song-modal__cover">
-                  <img 
-                    src={selectedSong.portada} 
-                    alt={`${selectedSong.titulo} - ${selectedSong.artista}`}
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent && !parent.querySelector('.song-modal__cover-fallback')) {
-                        const fallback = document.createElement('div');
-                        fallback.className = 'song-modal__cover-fallback';
-                        fallback.innerHTML = '<span class="song-modal__cover-icon">🎵</span>';
-                        parent.appendChild(fallback);
-                      }
-                    }}
-                  />
-                </div>
-
+            <dialog ref={dialogRef} className="song-dialog song-modal__content" aria-labelledby="song-dialog-title"
+              onCancel={e => { e.preventDefault(); setSelectedSong(null); }}
+              onClick={e => { if (e.target === e.currentTarget) {
+                const rect = e.currentTarget.getBoundingClientRect();
+                if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) setSelectedSong(null);
+              } }}>
+              <button className="song-modal__close" onClick={() => setSelectedSong(null)} aria-label="Cerrar">✕</button>
+              <div className="song-dialog-heading">
+                <div className="song-modal__cover"><SongCover song={selectedSong} /></div>
                 <div className="song-modal__info">
-                  <h2 className="song-modal__title">{selectedSong.titulo}</h2>
+                  <h2 id="song-dialog-title" className="song-modal__title">{selectedSong.titulo}</h2>
                   <p className="song-modal__artist">{selectedSong.artista}</p>
                 </div>
-
-                <div className="song-modal__message">
-                  <p>{selectedSong.contenido}</p>
-                </div>
-
-                <a 
-                  href={selectedSong.spotifyUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="song-modal__spotify-btn"
-                >
-                  🎧 Escuchar en Spotify
-                </a>
               </div>
-            </div>
+              {trackId && <iframe className="song-dialog-player" title={`Escuchar ${selectedSong.titulo} en Spotify`}
+                src={`https://open.spotify.com/embed/track/${trackId}?theme=0`}
+                width="100%" height="152" allowFullScreen
+                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />}
+              <a href={selectedSong.spotifyUrl} target="_blank" rel="noopener noreferrer" className="song-dialog-link">Abrir en Spotify ↗</a>
+              <div className="song-modal__message"><p>{selectedSong.contenido}</p></div>
+            </dialog>
           )}
         </div>
-      </div>
+      </main>
     </ProtectedRoute>
   );
 }

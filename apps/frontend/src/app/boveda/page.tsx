@@ -2,449 +2,133 @@
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Navigation from '@/components/layout/Navigation';
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 
+const PAGE_SIZE = 48;
+const imageUrl = (name: string) => '/images/boveda/' + encodeURIComponent(name);
+
+function MemoryImage({ name, index, full = false }: { name: string; index: number; full?: boolean }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? <span className="memory-fallback">📷 Imagen no disponible</span> : (
+    <Image src={imageUrl(name)} alt={`Recuerdo ${index + 1}`} fill
+      sizes={full ? '100vw' : '(max-width: 540px) 50vw, (max-width: 900px) 33vw, 25vw'}
+      className={full ? 'memory-image--full' : 'memory-image'}
+      onError={() => setFailed(true)} />
+  );
+}
+
 export default function BovedaPage() {
-  const [selectedImage, setSelectedImage] = useState<number | null>(null);
-  const [bovedaImages, setBovedaImages] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [images, setImages] = useState<string[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [selected, setSelected] = useState<number | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const open = selected !== null;
 
   useEffect(() => {
-    // Cargar la lista de imágenes desde la API
-    fetch('/api/boveda-images')
-      .then(res => res.json())
+    const controller = new AbortController();
+    fetch('/api/boveda-images', { signal: controller.signal })
+      .then(res => {
+        if (!res.ok) throw new Error('No se pudieron cargar los recuerdos');
+        return res.json();
+      })
       .then(data => {
-        setBovedaImages(data.images || []);
-        setIsLoading(false);
+        if (!Array.isArray(data.images)) throw new Error('Lista inválida');
+        setImages(data.images.filter((name: unknown): name is string => typeof name === 'string'));
+        setLoading(false);
       })
       .catch(() => {
-        setIsLoading(false);
+        if (!controller.signal.aborted) {
+          setError(true);
+          setLoading(false);
+        }
       });
-  }, []);
+    return () => controller.abort();
+  }, [retry]);
 
-  const openLightbox = (index: number) => {
-    setSelectedImage(index);
-  };
-
-  const closeLightbox = () => {
-    setSelectedImage(null);
-  };
-
-  const nextImage = () => {
-    if (selectedImage !== null && selectedImage < bovedaImages.length - 1) {
-      setSelectedImage(selectedImage + 1);
-    }
-  };
-
-  const prevImage = () => {
-    if (selectedImage !== null && selectedImage > 0) {
-      setSelectedImage(selectedImage - 1);
-    }
-  };
-
-  // Manejar teclas del teclado para navegación
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (selectedImage === null) return;
-      
-      if (e.key === 'Escape') closeLightbox();
-      else if (e.key === 'ArrowLeft') prevImage();
-      else if (e.key === 'ArrowRight') nextImage();
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
     };
+  }, [open]);
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedImage, bovedaImages.length]);
+  const move = (delta: number) => setSelected(index =>
+    index === null ? null : Math.max(0, Math.min(images.length - 1, index + delta))
+  );
 
   return (
     <ProtectedRoute>
       <Navigation />
-      <div className="module-page">
-        <div style={{ 
-          maxWidth: '1400px', 
-          margin: '0 auto',
-          padding: '2rem 1.5rem',
-          paddingTop: '4rem'
-        }}>
-          {/* Header */}
-          <div className="text-center mb-16" style={{ 
-            animation: 'fadeInDown 1s ease-out'
-          }}>
-            <div 
-              className="mb-6 transition-transform duration-500 hover:scale-110" 
-              style={{ 
-                fontSize: '4rem',
-                filter: 'drop-shadow(0 4px 12px rgba(192, 132, 252, 0.3))',
-                opacity: 0.9
-              }}
-            >
-              📸
+      <main className="module-page memory-page">
+        <div className="memory-container">
+          <header className="memory-header">
+            <span aria-hidden="true">📸</span>
+            <h1>Bóveda de Recuerdos</h1>
+            <p>Los momentos que guardamos en el corazón,<br />capturados en el tiempo para siempre</p>
+            {!loading && !error && images.length > 0 && <p className="memory-count">{images.length} recuerdos preciados · Elige una foto para verla o descargarla.</p>}
+          </header>
+          {loading ? (
+            <p className="memory-state" role="status">⏳ Cargando tus recuerdos...</p>
+          ) : error ? (
+            <div className="memory-state" role="alert">
+              <p>No se pudieron cargar los recuerdos.</p>
+              <button className="memory-action" onClick={() => { setError(false); setLoading(true); setRetry(n => n + 1); }}>Reintentar</button>
             </div>
-            <h1 className="font-serif" style={{
-              fontSize: 'clamp(2rem, 5vw, 3.5rem)',
-              color: 'rgba(255, 255, 255, 0.9)',
-              fontWeight: 300,
-              letterSpacing: '0.02em',
-              textShadow: '0 2px 20px rgba(192, 132, 252, 0.2)',
-              marginBottom: '1rem'
-            }}>
-              Bóveda de Recuerdos
-            </h1>
-            <p style={{ 
-              color: 'rgba(216, 180, 254, 0.6)',
-              fontSize: '1rem',
-              fontStyle: 'italic',
-              fontWeight: 300,
-              letterSpacing: '0.03em',
-              maxWidth: '600px',
-              margin: '0 auto 1rem'
-            }}>
-              Los momentos que guardamos en el corazón,<br/>
-              capturados en el tiempo para siempre
-            </p>
-            {bovedaImages.length > 0 && (
-              <p style={{
-                color: 'rgba(192, 132, 252, 0.7)',
-                fontSize: '0.9rem',
-                fontWeight: 300
-              }}>
-                {bovedaImages.length} recuerdos preciados
-              </p>
-            )}
-          </div>
-
-          {/* Galería */}
-          {isLoading ? (
-            <div className="text-center" style={{ padding: '4rem 2rem' }}>
-              <div style={{ fontSize: '3rem', marginBottom: '1rem', opacity: 0.5 }}>
-                ⏳
+          ) : images.length ? (
+            <>
+              <div className="memory-grid">
+                {images.slice(0, visible).map((name, index) => (
+                  <article className="memory-card" key={name}>
+                    <button className="memory-preview" onClick={() => setSelected(index)} aria-label={`Ver recuerdo ${index + 1}`}>
+                      <MemoryImage name={name} index={index} />
+                    </button>
+                    <a className="memory-download" href={imageUrl(name)} download={name} aria-label={`Descargar recuerdo ${index + 1}`} title="Descargar foto original">↓ <span>Descargar</span></a>
+                  </article>
+                ))}
               </div>
-              <p style={{ color: 'rgba(216, 180, 254, 0.6)', fontWeight: 300 }}>
-                Cargando tus recuerdos...
-              </p>
-            </div>
-          ) : bovedaImages.length > 0 ? (
-            <div 
-              className="gallery-grid"
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-                gap: '1.5rem',
-                animation: 'fadeInUp 1.2s ease-out 0.3s both'
-              }}
-            >
-              {bovedaImages.map((image, index) => (
-                <div
-                  key={index}
-                  className="gallery-item"
-                  onClick={() => openLightbox(index)}
-                  style={{
-                    position: 'relative',
-                    aspectRatio: '1',
-                    borderRadius: '16px',
-                    overflow: 'hidden',
-                    cursor: 'pointer',
-                    background: 'rgba(255, 255, 255, 0.03)',
-                    border: '1px solid rgba(192, 132, 252, 0.15)',
-                    transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-                    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)'
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-8px) scale(1.02)';
-                    e.currentTarget.style.boxShadow = '0 12px 32px rgba(192, 132, 252, 0.2)';
-                    e.currentTarget.style.borderColor = 'rgba(192, 132, 252, 0.35)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                    e.currentTarget.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.3)';
-                    e.currentTarget.style.borderColor = 'rgba(192, 132, 252, 0.15)';
-                  }}
-                >
-                  <Image
-                    src={`/images/boveda/${image}`}
-                    alt={`Recuerdo ${index + 1}`}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    style={{ objectFit: 'cover' }}
-                    priority={index < 6}
-                    onError={(e) => {
-                      // Si la imagen falla al cargar, mostrar un placeholder
-                      const target = e.currentTarget as HTMLImageElement;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent && !parent.querySelector('.error-placeholder')) {
-                        const placeholder = document.createElement('div');
-                        placeholder.className = 'error-placeholder';
-                        placeholder.style.cssText = `
-                          position: absolute;
-                          inset: 0;
-                          display: flex;
-                          flex-direction: column;
-                          align-items: center;
-                          justify-content: center;
-                          background: rgba(0, 0, 0, 0.3);
-                          color: rgba(255, 255, 255, 0.5);
-                          font-size: 2rem;
-                        `;
-                        placeholder.innerHTML = '📷';
-                        parent.appendChild(placeholder);
-                      }
-                    }}
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            // Placeholder cuando no hay imágenes
-            <div 
-              className="text-center"
-              style={{
-                padding: '4rem 2rem',
-                background: 'rgba(255, 255, 255, 0.03)',
-                border: '2px dashed rgba(192, 132, 252, 0.2)',
-                borderRadius: '20px',
-                animation: 'fadeInUp 1.2s ease-out 0.3s both'
-              }}
-            >
-              <div style={{ 
-                fontSize: '4rem', 
-                marginBottom: '1.5rem',
-                opacity: 0.5,
-                filter: 'grayscale(0.3)'
-              }}>
-                🔒
-              </div>
-              <h3 className="font-serif" style={{
-                fontSize: '1.5rem',
-                color: 'rgba(255, 255, 255, 0.8)',
-                marginBottom: '1rem',
-                fontWeight: 300
-              }}>
-                La bóveda está lista para tus recuerdos
-              </h3>
-              <p style={{ 
-                color: 'rgba(216, 180, 254, 0.6)',
-                fontSize: '0.95rem',
-                lineHeight: '1.7',
-                fontWeight: 300,
-                maxWidth: '500px',
-                margin: '0 auto'
-              }}>
-                Agrega tus fotos a la carpeta<br/>
-                <code style={{ 
-                  background: 'rgba(0, 0, 0, 0.3)',
-                  padding: '0.25rem 0.5rem',
-                  borderRadius: '4px',
-                  fontSize: '0.85rem',
-                  color: 'rgba(192, 132, 252, 0.8)'
-                }}>
-                  /public/images/boveda/
-                </code>
-                <br/>
-                y aparecerán aquí automáticamente
-              </p>
-            </div>
-          )}
-
-          {/* Lightbox */}
-          {selectedImage !== null && (
-            <div
-              className="lightbox"
-              style={{
-                position: 'fixed',
-                inset: 0,
-                background: 'rgba(0, 0, 0, 0.95)',
-                zIndex: 9999,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                padding: '2rem',
-                animation: 'fadeIn 0.3s ease-out'
-              }}
-              onClick={closeLightbox}
-            >
-              {/* Botón cerrar */}
-              <button
-                onClick={closeLightbox}
-                style={{
-                  position: 'absolute',
-                  top: '2rem',
-                  right: '2rem',
-                  background: 'rgba(255, 255, 255, 0.1)',
-                  border: '1px solid rgba(255, 255, 255, 0.2)',
-                  borderRadius: '50%',
-                  width: '48px',
-                  height: '48px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  fontSize: '1.5rem',
-                  color: 'white',
-                  transition: 'all 0.3s ease',
-                  backdropFilter: 'blur(10px)',
-                  zIndex: 10001
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
-                  e.currentTarget.style.transform = 'scale(1.1)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-                  e.currentTarget.style.transform = 'scale(1)';
-                }}
-              >
-                ✕
-              </button>
-
-              {/* Botón anterior */}
-              {selectedImage > 0 && (
-                <button
-                  onClick={(e) => { e.stopPropagation(); prevImage(); }}
-                  style={{
-                    position: 'absolute',
-                    left: '2rem',
-                    background: 'rgba(255, 255, 255, 0.1)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    borderRadius: '50%',
-                    width: '48px',
-                    height: '48px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    fontSize: '1.5rem',
-                    color: 'white',
-                    transition: 'all 0.3s ease',
-                    backdropFilter: 'blur(10px)',
-                    zIndex: 10001
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
-                    e.currentTarget.style.transform = 'scale(1.1)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-                    e.currentTarget.style.transform = 'scale(1)';
-                  }}
-                >
-                  ←
-                </button>
-              )}
-
-              {/* Botón siguiente */}
-              {selectedImage < bovedaImages.length - 1 && (
-                <button
-                  onClick={(e) => { e.stopPropagation(); nextImage(); }}
-                  style={{
-                    position: 'absolute',
-                    right: '2rem',
-                    background: 'rgba(255, 255, 255, 0.1)',
-                    border: '1px solid rgba(255, 255, 255, 0.2)',
-                    borderRadius: '50%',
-                    width: '48px',
-                    height: '48px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    fontSize: '1.5rem',
-                    color: 'white',
-                    transition: 'all 0.3s ease',
-                    backdropFilter: 'blur(10px)',
-                    zIndex: 10001
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.2)';
-                    e.currentTarget.style.transform = 'scale(1.1)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.1)';
-                    e.currentTarget.style.transform = 'scale(1)';
-                  }}
-                >
-                  →
-                </button>
-              )}
-
-              {/* Imagen */}
-              <div
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  position: 'relative',
-                  maxWidth: '90vw',
-                  maxHeight: '90vh',
-                  width: '100%',
-                  height: '100%'
-                }}
-              >
-                <Image
-                  src={`/images/boveda/${bovedaImages[selectedImage]}`}
-                  alt={`Recuerdo ${selectedImage + 1}`}
-                  fill
-                  sizes="100vw"
-                  style={{ 
-                    objectFit: 'contain',
-                    borderRadius: '12px'
-                  }}
-                />
-              </div>
-
-              {/* Contador */}
-              <div style={{
-                position: 'absolute',
-                bottom: '2rem',
-                left: '50%',
-                transform: 'translateX(-50%)',
-                background: 'rgba(0, 0, 0, 0.7)',
-                padding: '0.5rem 1rem',
-                borderRadius: '20px',
-                color: 'rgba(255, 255, 255, 0.9)',
-                fontSize: '0.9rem',
-                backdropFilter: 'blur(10px)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                zIndex: 10001
-              }}>
-                {selectedImage + 1} / {bovedaImages.length}
-              </div>
-            </div>
-          )}
+              {visible < images.length && <div className="memory-more">
+                <p>Mostrando {visible} de {images.length} recuerdos</p>
+                <button className="memory-action" onClick={() => setVisible(n => n + PAGE_SIZE)}>Ver más recuerdos 💜</button>
+              </div>}
+            </>
+          ) : <p className="memory-state">La bóveda está lista para tus recuerdos 💜</p>}
         </div>
-
-        <style jsx>{`
-          @keyframes fadeInDown {
-            from {
-              opacity: 0;
-              transform: translateY(-30px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-          
-          @keyframes fadeInUp {
-            from {
-              opacity: 0;
-              transform: translateY(30px);
-            }
-            to {
-              opacity: 1;
-              transform: translateY(0);
-            }
-          }
-          
-          @keyframes fadeIn {
-            from {
-              opacity: 0;
-            }
-            to {
-              opacity: 1;
-            }
-          }
-        `}</style>
-      </div>
+        {selected !== null && (
+          <dialog ref={dialogRef} className="memory-dialog" aria-label="Recuerdo en pantalla completa"
+            onCancel={e => { e.preventDefault(); setSelected(null); }}
+            onClick={e => { if (e.target === e.currentTarget) setSelected(null); }}
+            onKeyDown={e => {
+              if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                move(e.key === 'ArrowLeft' ? -1 : 1);
+              }
+            }}>
+            <div className="memory-dialog-inner">
+              <div className="memory-toolbar">
+                <span aria-live="polite">{selected + 1} / {images.length}</span>
+                <a className="memory-action" href={imageUrl(images[selected])} download={images[selected]}>↓ Descargar foto</a>
+                <button className="memory-icon" onClick={() => setSelected(null)} aria-label="Cerrar">✕</button>
+              </div>
+              <div className="memory-full" key={images[selected]}>
+                <MemoryImage name={images[selected]} index={selected} full />
+              </div>
+              <div className="memory-dialog-nav">
+                <button className="memory-icon" disabled={selected === 0} onClick={() => move(-1)} aria-label="Foto anterior">‹</button>
+                <button className="memory-icon" disabled={selected === images.length - 1} onClick={() => move(1)} aria-label="Foto siguiente">›</button>
+              </div>
+            </div>
+          </dialog>
+        )}
+      </main>
     </ProtectedRoute>
   );
 }

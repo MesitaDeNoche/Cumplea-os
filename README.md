@@ -1,104 +1,35 @@
-# Cumpleaños - Aplicación Web Interactiva 💜
+# Cumpleaños — Aplicación web interactiva 💜
 
-Aplicación web personalizada de celebración de cumpleaños con experiencias interactivas, galería de fotos, música y elementos visuales románticos.
+Experiencia personalizada con Next.js y TypeScript: cumpleaños, recuerdos, playlist, escape room, ánimo, botiquín y una zona de sorpresa.
 
-## 🏗️ Arquitectura
+## Desarrollo
 
-Este es un proyecto **monorepo** que utiliza:
-- **Frontend:** Next.js 14+ con TypeScript
-- **Backend:** NestJS 10+ con TypeScript
-- **Metodología:** SDD (Specification-Driven Development)
-- **Package Manager:** pnpm
-
-## 📁 Estructura del Proyecto
-
-```
-cumple-monorepo/
-├── apps/
-│   ├── frontend/       # Aplicación Next.js
-│   └── backend/        # API NestJS
-├── packages/
-│   └── shared-types/   # Types compartidos
-├── docs/
-│   ├── CONTEXT.md      # Contexto completo del proyecto
-│   ├── arquitectura/   # Documentación técnica
-│   └── memoria/        # Decisiones y evolución
-├── skills/             # Scripts y herramientas
-├── legacy/             # Código anterior (Spring Boot)
-└── .github/
-    └── workflows/      # CI/CD pipelines
-```
-
-## 🚀 Inicio Rápido
-
-### Requisitos Previos
-- Node.js 20+
-- pnpm 8+
-
-### Instalación
+Requiere Node.js 20+ y pnpm 8+.
 
 ```bash
-# Instalar pnpm si no lo tienes
-npm install -g pnpm
-
-# Instalar dependencias
 pnpm install
-
-# Desarrollo (frontend + backend concurrente)
 pnpm dev
-
-# Solo frontend
-pnpm --filter frontend dev
-
-# Solo backend
-pnpm --filter backend start:dev
+pnpm build
+pnpm test   # Comprueba los tipos de TypeScript
+pnpm lint
 ```
 
-## 📚 Documentación
+El frontend activo está en `apps/frontend`. También puede ejecutarse desde ese directorio con `npm ci` y `npm run dev`. La aplicación anterior de Spring Boot queda en `legacy/` como referencia histórica.
 
-- [📖 CONTEXT.md](./docs/CONTEXT.md) - Contexto completo del proyecto
-- [🏛️ Arquitectura](./docs/arquitectura/) - Decisiones arquitectónicas
-- [📝 Memoria](./docs/memoria/) - Evolución del proyecto
+## Configuración
 
-## 🛠️ Scripts Disponibles
+Las variables del entorno se configuran en Vercel o en `apps/frontend/.env.local` (no subir ese archivo):
 
-```bash
-# Desarrollo
-pnpm dev              # Inicia frontend + backend
-pnpm build            # Build completo
-pnpm test             # Tests
-pnpm lint             # Linting
-pnpm format           # Format con Prettier
-```
+- `NEXT_PUBLIC_BIRTHDAY_CODE`: código de entrada de la experiencia.
+- `TELEGRAM_BOT_TOKEN` y `TELEGRAM_CHAT_ID`: configuración opcional del botón SOS.
 
-## 🚢 Deployment
+El código de entrada y la comprobación de progreso de las salas son mecanismos del cliente, no autenticación robusta. Los archivos de `public/` son accesibles mediante sus URLs; no almacenes contenido que necesite privacidad real sin protección del servidor.
 
-- **Frontend:** GitHub Pages / Vercel
-- **Backend:** Oracle Cloud / DigitalOcean / Railway
+## Recuerdos y música
 
-Ver [guía de deployment](./docs/arquitectura/DEPLOYMENT.md) para más detalles.
+- La bóveda detecta imágenes JPG, JPEG, PNG, GIF y WebP de `apps/frontend/public/images/boveda/`. Las descargas conservan el archivo original. Los HEIC se mantienen en el repositorio, pero es necesario convertirlos a un formato compatible para verlos en la galería.
+- La playlist muestra un solo reproductor oficial de Spotify al seleccionar un tema; el acceso externo a Spotify permanece disponible.
 
-## 📝 Estado del Proyecto
+## Documentación
 
-**Versión:** 2.0.0 (Migración a Next.js + NestJS)  
-**Estado:** 🚧 En desarrollo - Migración de arquitectura  
-
-### Próximos Pasos
-- [ ] Setup inicial de Next.js frontend
-- [ ] Setup inicial de NestJS backend
-- [ ] Implementación de componentes UI
-- [ ] API endpoints
-- [ ] Configuración de CI/CD
-- [ ] Deployment
-
-## 🤝 Contribución
-
-Este es un proyecto personal. Para consultas, ver la documentación en `/docs/`.
-
-## 📄 Licencia
-
-Proyecto personal (privado)
-
----
-
-**Última actualización:** Octubre 21, 2026
+Consulta [el contexto del proyecto](./docs/CONTEXT.md) y [las especificaciones](./docs/arquitectura/specs/) para el historial y requisitos.

@@ -4,3 +4,14 @@
   margin: 0;
   padding: 0;
 }
+
+html { scroll-behavior: smooth; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+:where(button, a, input, textarea):focus-visible { outline: 2px solid #f3e8ff; outline-offset: 3px; }
+:where(button, a) { touch-action: manipulation; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+  .particles, .floating-hearts, .escape-heart, .unlock-heart { display: none !important; }
+}

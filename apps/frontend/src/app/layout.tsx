@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./app.css";
 import "./playlist.css";
+import "./boveda.css";
 import "./escape-room.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" style={{ scrollBehavior: 'smooth' }}>
+    <html lang="es">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

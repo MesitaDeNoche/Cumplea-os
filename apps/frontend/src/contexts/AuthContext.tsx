@@ -28,22 +28,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (session?.authenticated) {
       setAuthenticated(true);
     }
+    const rateCheck = isRateLimited();
+    setRateLimited(rateCheck.limited);
+    setRateLimitSeconds(rateCheck.remainingSeconds);
     setLoading(false);
   }, []);
 
   // Rate limit countdown
   useEffect(() => {
     if (!rateLimited || rateLimitSeconds <= 0) return;
-    const timer = setInterval(() => {
-      setRateLimitSeconds(prev => {
-        if (prev <= 1) {
-          setRateLimited(false);
-          return 0;
-        }
-        return prev - 1;
-      });
+    const timer = setTimeout(() => {
+      const rateCheck = isRateLimited();
+      setRateLimited(rateCheck.limited);
+      setRateLimitSeconds(rateCheck.remainingSeconds);
     }, 1000);
-    return () => clearInterval(timer);
+    return () => clearTimeout(timer);
   }, [rateLimited, rateLimitSeconds]);
 
   const login = useCallback((code: string): boolean => {

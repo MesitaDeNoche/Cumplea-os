@@ -103,11 +103,6 @@
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-.song-card__cover-icon {
-  font-size: 4rem;
-  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.3));
-  animation: float 3s ease-in-out infinite;
-}
 
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
@@ -168,26 +163,8 @@
   font-weight: 300;
 }
 
-.song-card__time {
-  font-size: 0.85rem;
-  color: var(--app-purple-glow);
-  font-family: var(--app-font-sans);
-  font-weight: 400;
-}
 
 /* Modal */
-.song-modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.85);
-  backdrop-filter: blur(8px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 1rem;
-  animation: fadeIn 0.3s ease;
-}
 
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -266,20 +243,7 @@
   object-fit: cover;
 }
 
-.song-modal__cover-fallback {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
 
-.song-modal__cover-icon {
-  font-size: 5rem;
-  filter: drop-shadow(0 4px 20px rgba(0, 0, 0, 0.3));
-  animation: float 3s ease-in-out infinite;
-}
 
 .song-modal__info {
   text-align: center;
@@ -302,12 +266,6 @@
   font-weight: 300;
 }
 
-.song-modal__time {
-  font-size: 0.95rem;
-  color: var(--app-purple-glow);
-  font-family: var(--app-font-sans);
-  font-weight: 400;
-}
 
 .song-modal__message {
   background: rgba(255, 255, 255, 0.05);
@@ -327,26 +285,7 @@
   text-align: center;
 }
 
-.song-modal__spotify-btn {
-  display: block;
-  width: 100%;
-  background: linear-gradient(135deg, var(--app-purple-mid), var(--app-purple-glow));
-  color: white;
-  text-decoration: none;
-  padding: 1rem 2rem;
-  border-radius: 24px;
-  font-weight: 600;
-  font-size: 1rem;
-  text-align: center;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 16px rgba(192, 132, 252, 0.3);
-  font-family: var(--app-font-sans);
-}
 
-.song-modal__spotify-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(192, 132, 252, 0.4);
-}
 
 /* Coming Soon */
 .playlist-coming-soon {
@@ -419,15 +358,31 @@
   .song-card,
   .song-card__cover img,
   .song-card__view-btn,
-  .song-modal,
   .song-modal__content,
   .song-modal__close {
     transition: none;
     animation: none;
   }
   
-  .song-card__cover-icon,
-  .song-modal__cover-icon {
-    animation: none;
-  }
 }
+
+/* Embedded player and accessible card interactions */
+.playlist-container { padding-top: 5rem; }
+.playlist-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 245px), 1fr)); gap: 1.25rem; }
+.song-card { width: 100%; text-align: left; font: inherit; color: inherit; padding: 0; display: flex; flex-direction: column; }
+.song-card__info { flex: 1; width: 100%; text-align: left; padding: 1rem; }
+.song-card__title { overflow-wrap: anywhere; }
+.song-card__listen { display: block; font: 600 .85rem var(--app-font-sans); color: var(--app-purple-glow); margin-top: .6rem; }
+.song-card:focus-visible .song-card__overlay { opacity: 1; }
+.song-card:focus-visible .song-card__view-btn { transform: none; }
+.song-dialog { position: fixed; inset: 0; margin: auto; max-height: 90dvh; width: min(640px, calc(100% - 1.5rem)); padding: 1.5rem; color: var(--app-white); }
+.song-dialog::backdrop { background: #000c; backdrop-filter: blur(6px); }
+.song-dialog-heading { display: flex; align-items: center; gap: 1rem; padding-right: 2.5rem; margin-bottom: 1rem; }
+.song-dialog-heading .song-modal__cover { width: 90px; flex: 0 0 90px; margin: 0; border-radius: 12px; }
+.song-dialog-heading .song-modal__info { text-align: left; margin: 0; min-width: 0; }
+.song-dialog-heading .song-modal__title { font-size: clamp(1.15rem, 4vw, 1.7rem); overflow-wrap: anywhere; }
+.song-dialog-player { display: block; border: 0; border-radius: 12px; width: 100%; margin-top: .5rem; }
+.song-dialog-link { display: inline-block; margin: .65rem 0 1rem; color: var(--app-purple-glow); font: 400 .85rem var(--app-font-sans); }
+.song-dialog .song-modal__message { padding: 1.2rem; margin-bottom: 0; }
+.song-dialog .song-modal__message p { text-align: left; }
+@media (max-width: 600px) { .playlist-container { padding: 5rem .75rem 1rem; } .playlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; } .song-card__info { padding: .8rem; } .song-card__title { font-size: 1rem; } .song-card__overlay { display: none; } .song-dialog { padding: 1rem; margin: auto; } .song-dialog-heading .song-modal__cover { width: 64px; flex-basis: 64px; } }

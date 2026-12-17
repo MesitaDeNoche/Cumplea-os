@@ -13,7 +13,11 @@ function getRateData(): RateData {
   try {
     const data = localStorage.getItem(RATE_KEY);
     if (!data) return { attempts: 0, firstAttemptAt: 0, blockedUntil: null };
-    return JSON.parse(data);
+    const value = JSON.parse(data) as RateData | null;
+    if (!value || !Number.isFinite(value.attempts) || !Number.isFinite(value.firstAttemptAt) || (value.blockedUntil !== null && !Number.isFinite(value.blockedUntil))) {
+      return { attempts: 0, firstAttemptAt: 0, blockedUntil: null };
+    }
+    return value;
   } catch {
     return { attempts: 0, firstAttemptAt: 0, blockedUntil: null };
   }
@@ -37,7 +41,7 @@ export function isRateLimited(): { limited: boolean; remainingSeconds: number } 
   }
 
   // Reset if window expired
-  if (data.firstAttemptAt && now - data.firstAttemptAt > WINDOW_MS) {
+  if ((data.blockedUntil && now >= data.blockedUntil) || (data.firstAttemptAt && now - data.firstAttemptAt > WINDOW_MS)) {
     saveRateData({ attempts: 0, firstAttemptAt: 0, blockedUntil: null });
     return { limited: false, remainingSeconds: 0 };
   }

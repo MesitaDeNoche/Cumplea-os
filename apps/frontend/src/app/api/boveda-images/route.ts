@@ -1,23 +1,18 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
+import { readdir } from 'node:fs/promises';
+import path from 'node:path';
 
 export async function GET() {
   try {
-    const bovedaPath = path.join(process.cwd(), 'public', 'images', 'boveda');
-    const files = fs.readdirSync(bovedaPath);
-    
-    // Filtrar solo imágenes soportadas por navegadores web
-    // HEIC no es soportado nativamente, se excluye
-    const imageExtensions = ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.JPG', '.JPEG', '.PNG', '.GIF', '.WEBP'];
-    const images = files.filter(file => {
-      const ext = path.extname(file);
-      return imageExtensions.includes(ext);
-    });
-
+    const folder = path.join(process.cwd(), 'public', 'images', 'boveda');
+    const files = await readdir(folder, { withFileTypes: true });
+    const images = files
+      .filter(file => file.isFile() && /\.(jpe?g|png|gif|webp)$/i.test(file.name))
+      .map(file => file.name)
+      .sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
     return NextResponse.json({ images });
   } catch (error) {
     console.error('Error reading boveda images:', error);
-    return NextResponse.json({ images: [] });
+    return NextResponse.json({ images: [], error: 'No se pudieron cargar los recuerdos' }, { status: 500 });
   }
 }

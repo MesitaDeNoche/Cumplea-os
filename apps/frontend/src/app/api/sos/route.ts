@@ -21,7 +21,14 @@ export async function POST(request: Request) {
 
   let body: SosPayload = {};
   try {
-    body = await request.json();
+    const payload: unknown = await request.json();
+    if (payload && typeof payload === 'object') {
+      const value = payload as Record<string, unknown>;
+      body = {
+        tipo: typeof value.tipo === 'string' ? value.tipo.slice(0, 120) : undefined,
+        nota: typeof value.nota === 'string' ? value.nota.slice(0, 1000) : undefined,
+      };
+    }
   } catch {
     // Empty body is valid for a quick SOS press
   }
@@ -35,14 +42,14 @@ export async function POST(request: Request) {
   });
 
   const lines = [
-    '🚨 *Alerta del Botiquín de Emergencia* 💜',
+    '🚨 Alerta del Botiquín de Emergencia 💜',
     '',
-    `*Motivo:* ${tipo}`,
-    `*Hora:* ${hora}`,
+    `Motivo: ${tipo}`,
+    `Hora: ${hora}`,
   ];
 
   if (nota) {
-    lines.push(`*Mensaje de ella:* "${nota}"`);
+    lines.push(`Mensaje de ella: "${nota}"`);
   }
 
   lines.push('', '¡Es momento de darle mucho amor y subirle el ánimo! 🫂');
@@ -50,11 +57,11 @@ export async function POST(request: Request) {
   try {
     const telegramRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
+      signal: AbortSignal.timeout(10000),
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         chat_id: chatId,
         text: lines.join('\n'),
-        parse_mode: 'Markdown',
       }),
     });
 

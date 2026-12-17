@@ -1036,3 +1036,13 @@
   color: var(--app-purple-pale);
   margin-bottom: 1.25rem;
 }
+
+/* Keep the navigation predictable on touch and desktop, without layout shifts. */
+.nav-sidebar { width: min(280px, 85vw); height: 100dvh; padding-top: 4.5rem; visibility: hidden; transition: transform .3s cubic-bezier(.22,.61,.36,1), visibility .3s; }
+.nav-sidebar--open { visibility: visible; }
+.nav-overlay { display: block; animation: nav-overlay-in .25s ease both; }
+.nav-sidebar__link { color: var(--app-purple-pale); min-height: 44px; }
+.nav-sidebar__link:hover { padding-left: 1.5rem; }
+.nav-sidebar__link:focus-visible { outline-offset: -4px; }
+.nav-sidebar__logout { color: var(--app-purple-pale); }
+@keyframes nav-overlay-in { from { opacity: 0; } to { opacity: 1; } }

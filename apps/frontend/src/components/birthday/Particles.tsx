@@ -7,10 +7,10 @@ export default function Particles() {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    if (!container || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     const colors = ['#c084fc', '#a855f7', '#e9d5ff', '#7c3aed', '#ffffff'];
-    const count = 35;
+    const count = window.innerWidth < 768 ? 15 : 28;
 
     for (let i = 0; i < count; i++) {
       const p = document.createElement('div');
@@ -40,5 +40,5 @@ export default function Particles() {
     };
   }, []);
 
-  return <div className="particles" id="particles" ref={containerRef} />;
+  return <div aria-hidden="true" className="particles" id="particles" ref={containerRef} />;
 }

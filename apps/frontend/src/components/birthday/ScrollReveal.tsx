@@ -4,12 +4,10 @@ import { useEffect } from 'react';
 
 export default function ScrollReveal() {
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const targets = document.querySelectorAll(
       '.carousel-section__header, .carousel-wrapper, .carousel-dots, .closing__content, .song-section__content'
     );
-
-    targets.forEach(el => el.classList.add('reveal'));
-
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -17,32 +15,15 @@ export default function ScrollReveal() {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.15 });
+    }, { threshold: 0.1 });
 
-    targets.forEach(el => observer.observe(el));
-
-    return () => observer.disconnect();
-  }, []);
-
-  // Also handle smooth scroll for anchor links
-  useEffect(() => {
-    const handleClick = (e: Event) => {
-      const anchor = e.currentTarget as HTMLAnchorElement;
-      const href = anchor.getAttribute('href');
-      if (href?.startsWith('#')) {
-        const target = document.querySelector(href);
-        if (target) {
-          e.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }
-    };
-
-    const anchors = document.querySelectorAll('a[href^="#"]');
-    anchors.forEach(anchor => anchor.addEventListener('click', handleClick));
-
+    targets.forEach(element => {
+      element.classList.add('reveal');
+      observer.observe(element);
+    });
     return () => {
-      anchors.forEach(anchor => anchor.removeEventListener('click', handleClick));
+      observer.disconnect();
+      targets.forEach(element => element.classList.remove('reveal', 'visible'));
     };
   }, []);
 

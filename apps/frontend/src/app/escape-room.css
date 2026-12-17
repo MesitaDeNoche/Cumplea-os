@@ -594,3 +594,12 @@
     text-shadow: 0 0 20px rgba(192, 132, 252, 0.5);
   }
 }
+
+.escape-room__hint-button { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: .85rem 1rem; border: 1px solid var(--app-card-border); border-radius: 12px; color: var(--app-white); font: 600 .95rem var(--app-font-sans); background: var(--app-card-bg); cursor: pointer; transition: background .2s ease, transform .2s ease; margin-bottom: .7rem; }
+.escape-room__hint-button:hover:not(:disabled) { background: var(--app-card-bg-hover); transform: translateY(-2px); }
+.escape-room__hint-button:disabled { opacity: .7; cursor: default; }
+.escape-room__hint-button span { font-size: .8rem; }
+.escape-room__hint { margin-top: .6rem; }
+.escape-room__hint strong { display: block; font-size: .8rem; color: var(--app-purple-glow); margin-bottom: .3rem; }
+.escape-room__hint-text { line-height: 1.55; }
+.escape-heart { pointer-events: none; }

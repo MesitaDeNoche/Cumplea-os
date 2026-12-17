@@ -2,7 +2,7 @@
   "name": "cumple-monorepo",
   "version": "2.0.0",
   "private": true,
-  "description": "Aplicación web interactiva de cumpleaños con Next.js + NestJS",
+  "description": "Aplicación web interactiva de cumpleaños con Next.js",
   "author": "Tu Nombre",
   "license": "UNLICENSED",
   "engines": {
@@ -10,15 +10,12 @@
     "pnpm": ">=8.0.0"
   },
   "scripts": {
-    "dev": "concurrently \"pnpm --filter frontend dev\" \"pnpm --filter backend start:dev\"",
-    "build": "pnpm --filter frontend build && pnpm --filter backend build",
+    "dev": "pnpm --filter frontend dev",
+    "build": "pnpm --filter frontend build",
     "build:frontend": "pnpm --filter frontend build",
-    "build:backend": "pnpm --filter backend build",
     "start:frontend": "pnpm --filter frontend start",
-    "start:backend": "pnpm --filter backend start:prod",
-    "test": "pnpm -r test",
-    "test:frontend": "pnpm --filter frontend test",
-    "test:backend": "pnpm --filter backend test",
+    "test": "pnpm --filter frontend typecheck",
+    "test:frontend": "pnpm --filter frontend typecheck",
     "lint": "pnpm -r lint",
     "lint:fix": "pnpm -r lint --fix",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md,css,scss}\"",

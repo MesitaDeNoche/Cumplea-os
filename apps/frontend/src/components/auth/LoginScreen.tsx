@@ -13,8 +13,11 @@ export default function LoginScreen() {
 
   // Redirect if already authenticated
   useEffect(() => {
-    if (authenticated) router.replace('/dashboard');
-  }, [authenticated, router]);
+    if (!authenticated) return;
+    if (!showUnlock) { router.replace('/dashboard'); return; }
+    const timer = setTimeout(() => router.replace('/dashboard'), 1200);
+    return () => clearTimeout(timer);
+  }, [authenticated, showUnlock, router]);
 
   const handleChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return;
@@ -60,7 +63,7 @@ export default function LoginScreen() {
       setShowUnlock(true);
       // Spawn celebration hearts
       spawnHearts();
-      setTimeout(() => router.push('/dashboard'), 2000);
+
     } else {
       // Shake animation
       setCode(['', '', '', '']);

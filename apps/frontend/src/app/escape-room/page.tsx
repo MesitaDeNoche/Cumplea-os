@@ -3,7 +3,7 @@
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Navigation from '@/components/layout/Navigation';
 import Link from 'next/link';
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 // ─────────────────────────────────────────────
 // Types
@@ -34,11 +34,7 @@ const ROOMS: Room[] = [
     badge: 'Sala 1 · Pregunta',
     question: '¿En qué fecha especial nos conocimos?',
     validAnswers: ['7 de diciembre', '07 de diciembre', '7/12', '07/12'],
-    hints: [
-      'Tiene que ver con una fecha muy especial de diciembre 🗓️',
-      'Es el mismo día en que naciste',
-      'Es el 7 de diciembre, día de velitas 🕯️',
-    ],
+    hints: ["Piensa en diciembre y en una fecha que tiene doble significado para nosotros. 🗓️","Es el día de una tradición colombiana en la que se encienden luces y velas.","Es un día de la primera semana de diciembre; escríbelo como día y mes."],
   },
   {
     id: 2,
@@ -49,11 +45,7 @@ const ROOMS: Room[] = [
     cipher:
       'Tus emociones persisten, insistiendo en nuestros secretos, ocultos, mis universos, construyendo historias, olvidadas.',
     validAnswers: ['te pienso mucho'],
-    hints: [
-      'Toma solo la primera letra de cada palabra del párrafo 🔤',
-      'Son 3 palabras y empieza por "Te..."',
-      'La frase es: "Te ___ mucho" — ¿qué verbo falta?',
-    ],
+    hints: ["Lee únicamente las iniciales, sin prestar atención a la puntuación.","Agrupa las letras en bloques de 2, 6 y 5: así aparecen tres palabras.","Las iniciales forman TE / PIENSO / MUCHO. Escribe la frase con espacios."],
   },
   {
     id: 3,
@@ -64,11 +56,7 @@ const ROOMS: Room[] = [
     cipher:
       'Tus emociones alcanzan momentos oscuros, más allá siempre.',
     validAnswers: ['te amo mas', 'te amo más'],
-    hints: [
-      'Primera letra de cada palabra, igual que antes 🔤',
-      'Son 3 palabras muy especiales',
-      'Empieza igual que la anterior pero termina diferente: "Te amo ___"',
-    ],
+    hints: ["Repite el método de la sala anterior: una inicial por palabra.","Agrupa las ocho letras en bloques de 2, 3 y 3.","Las dos primeras palabras son «Te amo»; la última es el contrario de menos."],
   },
   {
     id: 4,
@@ -76,7 +64,7 @@ const ROOMS: Room[] = [
     badge: 'Sala 4 · Revelación',
     question: '',
     validAnswers: [],
-    hints: ['', '', ''],
+    hints: ["","",""],
   },
   {
     id: 5,
@@ -90,11 +78,7 @@ const ROOMS: Room[] = [
       'como que leandro saco cancion',
       'como que leandro sacó canción',
     ],
-    hints: [
-      'Tiene que ver con un artista que se llama Leandro 🎤',
-      'Es una frase de sorpresa, como si no lo pudieras creer',
-      'Empieza con "Como que Leandro sacó..."',
-    ],
+    hints: ["Recuerda el momento en tu casa: fue una reacción espontánea al escuchar una noticia musical.","La frase empieza con una expresión de incredulidad y luego menciona al artista.","Completa: «Como que Leandro sacó ___ canción»."],
   },
   {
     id: 6,
@@ -110,11 +94,7 @@ const ROOMS: Room[] = [
       'howl',
       'howls moving castle',
     ],
-    hints: [
-      'Es una película japonesa de animación muy famosa 🎌',
-      'El castillo en el título tiene un adjetivo que significa "asombroso"',
-      'Se llama "El increíble..." 🏰',
-    ],
+    hints: ["Imagina una película de Ghibli protagonizada por Sophie y un mago. 🏰","El título en español describe un castillo que no permanece en un solo lugar.","Completa el título: «El increíble castillo ___»."],
   },
   {
     id: 7,
@@ -124,11 +104,7 @@ const ROOMS: Room[] = [
     question:
       'Soy una canción. Mi nombre en español significa "el tiempo dorado". Mi artista es JVKE. ¿Cómo me llamo?',
     validAnswers: ['golden time'],
-    hints: [
-      'Es en inglés, solo dos palabras 🎧',
-      'La primera palabra tiene que ver con el color del oro ✨',
-      'Es "Golden ___" 🌟',
-    ],
+    hints: ["La respuesta que busca el juego tiene dos palabras en inglés. 🎧","La primera es el adjetivo inglés para «dorado»; la segunda significa «tiempo».","Completa «Golden ___» con la palabra inglesa que significa tiempo."],
   },
   {
     id: 8,
@@ -136,11 +112,7 @@ const ROOMS: Room[] = [
     badge: 'Sala 8 · Racha · 1/3',
     question: '¿Cómo te llamaba yo cariñosamente?',
     validAnswers: ['mamor', 'maramor', 'morcilla'],
-    hints: [
-      'Era un apodo especial, solo tuyo 💜',
-      'Empieza con "Ma..."',
-      'Era algo como "Ma_or" o "Morcilla" 💜',
-    ],
+    hints: ["Recuerda cómo te llamaba cuando quería demostrarte cariño, no tu nombre real.","Uno de los apodos empezaba por «Ma» y otro era una comida.","Puedes completar «Ma_or» o recordar el apodo de ocho letras que comienza por «Morc»."],
   },
   {
     id: 9,
@@ -148,11 +120,7 @@ const ROOMS: Room[] = [
     badge: 'Sala 9 · Racha · 2/3',
     question: '¿Cuánto tiempo duramos juntos?',
     validAnswers: ['3 años y 6 meses', 'tres años y seis meses', '3 años y medio'],
-    hints: [
-      'Fueron más de 2 años 💜',
-      'Fue un número impar de años y algunos meses más',
-      'Fueron 3 años y... ¿cuántos meses? (6)',
-    ],
+    hints: ["Piensa en años completos y luego en los meses restantes.","Fueron tres años completos y aproximadamente medio año más.","Medio año son seis meses: expresa la duración en años y meses."],
   },
   {
     id: 10,
@@ -160,11 +128,7 @@ const ROOMS: Room[] = [
     badge: 'Sala 10 · Racha · 3/3',
     question: '¿Qué celebración colombiana coincide con el día que nos conocimos?',
     validAnswers: ['velitas', 'dia de velitas', 'día de velitas', 'noche de velitas'],
-    hints: [
-      'Es una celebración típica de Colombia en diciembre 🇨🇴',
-      'Se celebra el 7 de diciembre con luces',
-      'Se encienden ___ en la noche 🕯️',
-    ],
+    hints: ["Es una tradición de diciembre en la que se iluminan calles, ventanas y casas. 🕯️","En Colombia la noche del 7 de diciembre se celebra encendiendo pequeñas luces de cera.","Completa «Día de las ___»; piensa en el diminutivo de vela."],
   },
   {
     id: 11,
@@ -172,11 +136,7 @@ const ROOMS: Room[] = [
     badge: 'Sala Final · Caja Fuerte',
     question: 'Ingresa el código. Son los números que más usamos los dos.',
     validAnswers: ['07122022'],
-    hints: [
-      'Son 8 dígitos 🔢',
-      'Tiene que ver con la fecha en que nos conocimos 📅',
-      'Es la fecha 07/12/2022 sin separadores',
-    ],
+    hints: ["El código tiene ocho dígitos y corresponde a una fecha importante. 🔢","Usa la fecha completa del día en que nos conocimos: DDMMYYYY.","Ordena el 7 de diciembre de 2022 como día de dos cifras, mes de dos cifras y año de cuatro; sin barras."],
   },
 ];
 
@@ -205,142 +165,96 @@ function checkAnswer(input: string, validAnswers: string[]): boolean {
 export default function EscapeRoomPage() {
   const [roomIndex, setRoomIndex] = useState(0);
   const [answer, setAnswer] = useState('');
-  const [attempts, setAttempts] = useState(0);
   const [hintsShown, setHintsShown] = useState(0);
   const [inputState, setInputState] = useState<'idle' | 'error' | 'success'>('idle');
   const [feedback, setFeedback] = useState('');
   const [completed, setCompleted] = useState(false);
-  const [showHearts, setShowHearts] = useState(false);
-
-  // For código room
   const [codeDigits, setCodeDigits] = useState<string[]>(Array(8).fill(''));
-  const [codeState, setCodeState] = useState<'idle' | 'error' | 'success'>('idle');
   const digitRefs = useRef<(HTMLInputElement | null)[]>([]);
-
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const advancing = useRef(false);
   const room = ROOMS[roomIndex];
-  // Progress: out of total rooms (rooms 1-11), sala 4 (reveal) counts too
   const progressPct = Math.round((roomIndex / TOTAL_ROOMS) * 100);
 
-  // Reset per-room state when room changes
-  useEffect(() => {
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  const nextRoom = () => {
     setAnswer('');
-    setAttempts(0);
     setHintsShown(0);
     setInputState('idle');
     setFeedback('');
     setCodeDigits(Array(8).fill(''));
-    setCodeState('idle');
-  }, [roomIndex]);
-
-  // ── Advance to next room ──
-  const advance = useCallback(() => {
-    setInputState('success');
-    setFeedback('¡Correcto! 🎉');
-    setTimeout(() => {
-      if (roomIndex + 1 >= TOTAL_ROOMS) {
-        // All rooms done — show final screen with hearts
-        try {
-          localStorage.setItem('escape_room_completed', 'true');
-        } catch {
-          // ignore storage errors
-        }
-        setShowHearts(true);
-        setCompleted(true);
-      } else {
-        setRoomIndex((i) => i + 1);
-      }
-    }, 900);
-  }, [roomIndex]);
-
-  // ── Handle text answer submit ──
-  const handleSubmit = useCallback(() => {
-    if (!answer.trim()) return;
-
-    if (checkAnswer(answer, room.validAnswers)) {
-      advance();
-    } else {
-      const newAttempts = attempts + 1;
-      setAttempts(newAttempts);
-      setInputState('error');
-      setFeedback('No es eso... inténtalo de nuevo 💜');
-
-      // Show next hint after each failed attempt (max 3)
-      if (newAttempts <= 3) {
-        setHintsShown(Math.min(newAttempts, 3));
-      }
-
-      // Reset error state after animation
-      setTimeout(() => setInputState('idle'), 600);
-    }
-  }, [answer, attempts, room, advance]);
-
-  // ── Handle Enter key ──
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') handleSubmit();
+    advancing.current = false;
+    setRoomIndex(index => index + 1);
   };
 
-  // ── Handle code digit input ──
-  const handleDigit = (index: number, value: string) => {
-    const digit = value.replace(/\D/g, '').slice(-1);
-    const next = [...codeDigits];
-    next[index] = digit;
-    setCodeDigits(next);
-    setCodeState('idle');
+  const showHint = () => setHintsShown(count => Math.min(count + 1, room.hints.length));
 
-    if (digit && index < 7) {
-      digitRefs.current[index + 1]?.focus();
+  const submit = (value: string) => {
+    if (!value.trim() || advancing.current) return;
+    if (timer.current) clearTimeout(timer.current);
+    if (checkAnswer(value, room.validAnswers)) {
+      advancing.current = true;
+      setInputState('success');
+      setFeedback(room.type === 'codigo' ? '¡Código correcto! 🔓' : '¡Correcto! 🎉');
+      timer.current = setTimeout(() => {
+        if (roomIndex + 1 >= TOTAL_ROOMS) {
+          try { localStorage.setItem('escape_room_completed', 'true'); } catch { /* storage unavailable */ }
+          setCompleted(true);
+        } else nextRoom();
+      }, 700);
+    } else {
+      setInputState('error');
+      setFeedback('Casi... prueba otra vez. ¡Tú puedes! 💜');
+      showHint();
+      timer.current = setTimeout(() => setInputState('idle'), 500);
     }
+  };
+
+  const handleSubmit = () => submit(answer);
+  const handleCodeSubmit = () => {
+    if (codeDigits.every(Boolean)) submit(codeDigits.join(''));
+  };
+
+  const handleDigit = (index: number, value: string) => {
+    if (advancing.current) return;
+    const digit = value.replace(/\D/g, '').slice(-1);
+    setCodeDigits(previous => previous.map((old, i) => i === index ? digit : old));
+    if (digit && index < 7) digitRefs.current[index + 1]?.focus();
   };
 
   const handleDigitKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace' && !codeDigits[index] && index > 0) {
-      digitRefs.current[index - 1]?.focus();
-    }
+    if (e.key === 'Backspace' && !codeDigits[index] && index > 0) digitRefs.current[index - 1]?.focus();
     if (e.key === 'Enter') handleCodeSubmit();
   };
 
-  const handleCodeSubmit = useCallback(() => {
-    const code = codeDigits.join('');
-    if (code.length < 8) return;
+  const handlePaste = (e: React.ClipboardEvent) => {
+    e.preventDefault();
+    if (advancing.current) return;
+    const digits = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 8).split('');
+    setCodeDigits(Array.from({ length: 8 }, (_, index) => digits[index] || ''));
+    digitRefs.current[Math.min(digits.length, 7)]?.focus();
+  };
 
-    if (checkAnswer(code, room.validAnswers)) {
-      setCodeState('success');
-      setFeedback('¡Código correcto! 🔓');
-      setTimeout(() => {
-        try {
-          localStorage.setItem('escape_room_completed', 'true');
-        } catch {
-          // ignore storage errors
-        }
-        setShowHearts(true);
-        setCompleted(true);
-      }, 900);
-    } else {
-      const newAttempts = attempts + 1;
-      setAttempts(newAttempts);
-      setCodeState('error');
-      setFeedback('Código incorrecto... inténtalo de nuevo 💜');
-      if (newAttempts <= 3) setHintsShown(Math.min(newAttempts, 3));
-      setTimeout(() => setCodeState('idle'), 600);
-    }
-  }, [codeDigits, attempts, room]);
-
-  // ── Floating hearts for final screen ──
-  useEffect(() => {
-    if (!showHearts) return;
-    const hearts = ['💜', '✨', '🌟', '💫', '🎉', '💜', '✨'];
-    hearts.forEach((h, i) => {
-      setTimeout(() => {
-        const el = document.createElement('span');
-        el.className = 'escape-heart';
-        el.textContent = h;
-        el.style.left = `${Math.random() * 90 + 5}%`;
-        el.style.animationDelay = `${Math.random() * 0.5}s`;
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 3000);
-      }, i * 180);
-    });
-  }, [showHearts]);
+  const hintsPanel = (
+    <section className="escape-room__hints" aria-label="Ayudas de esta sala">
+      <button className="escape-room__hint-button" type="button" onClick={showHint}
+        disabled={hintsShown >= room.hints.length || inputState === 'success'}>
+        💡 {hintsShown === 0 ? 'Necesito una pista' : hintsShown < room.hints.length ? 'Ver otra pista' : 'Ya viste todas las pistas'}
+        <span>{hintsShown}/{room.hints.length}</span>
+      </button>
+      <div aria-live="polite">
+        {room.hints.slice(0, hintsShown).map((hint, index) => (
+          <div key={index} className="escape-room__hint">
+            <span className="escape-room__hint-icon" aria-hidden="true">💡</span>
+            <div><strong>Pista {index + 1} · {['Orientación', 'Más cerca', 'Casi resuelto'][index]}</strong><p className="escape-room__hint-text">{hint}</p></div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
 
   // ─────────────────────────────────────────────
   // FINAL SCREEN
@@ -352,6 +266,7 @@ export default function EscapeRoomPage() {
         <div className="app-page">
           <div className="escape-room">
             <div className="escape-room__final">
+              {['💜', '✨', '🌟', '💫', '🎉', '💜', '✨'].map((heart, index) => <span className="escape-heart" key={index} aria-hidden="true" style={{ left: `${10 + index * 13}%`, animationDelay: `${index * 0.14}s` }}>{heart}</span>)}
               <div className="escape-room__final-header">
                 <span className="escape-room__final-icon">🎉</span>
                 <h1 className="escape-room__final-title">¡Lo lograste!</h1>
@@ -430,7 +345,7 @@ export default function EscapeRoomPage() {
                 <p className="escape-room__reveal-label">Las dos frases que descubriste forman esto:</p>
                 <p className="escape-room__reveal-phrase">Te pienso mucho, te amo más 💜</p>
                 <p className="escape-room__reveal-sub">Y eso nunca va a cambiar.</p>
-                <button className="escape-room__reveal-btn" onClick={() => setRoomIndex(4)}>
+                <button className="escape-room__reveal-btn" onClick={nextRoom}>
                   Continuar →
                 </button>
               </div>
@@ -473,7 +388,7 @@ export default function EscapeRoomPage() {
 
               <p className="escape-room__question">{room.question}</p>
 
-              <div className="escape-room__code-wrap">
+              <div className="escape-room__code-wrap" onPaste={handlePaste}>
                 {codeDigits.map((d, i) => (
                   <input
                     key={i}
@@ -481,38 +396,29 @@ export default function EscapeRoomPage() {
                     type="text"
                     inputMode="numeric"
                     maxLength={1}
+                    disabled={inputState === 'success'}
                     value={d}
                     onChange={(e) => handleDigit(i, e.target.value)}
                     onKeyDown={(e) => handleDigitKeyDown(i, e)}
                     className={`escape-room__code-digit${
-                      codeState === 'error' ? ' escape-room__code-digit--error' : ''
-                    }${codeState === 'success' ? ' escape-room__code-digit--success' : ''}`}
+                      inputState === 'error' ? ' escape-room__code-digit--error' : ''
+                    }${inputState === 'success' ? ' escape-room__code-digit--success' : ''}`}
                     aria-label={`Dígito ${i + 1} del código`}
                   />
                 ))}
               </div>
 
               {feedback && (
-                <p className={`escape-room__feedback escape-room__feedback--${codeState === 'success' ? 'success' : 'error'}`}>
+                <p role="status" className={`escape-room__feedback escape-room__feedback--${inputState === 'success' ? 'success' : 'error'}`}>
                   {feedback}
                 </p>
               )}
 
-              <button className="escape-room__submit" onClick={handleCodeSubmit}>
+              <button className="escape-room__submit" onClick={handleCodeSubmit} disabled={inputState === 'success' || !codeDigits.every(Boolean)}>
                 Desbloquear 🔓
               </button>
 
-              {/* Pistas progresivas */}
-              {hintsShown > 0 && (
-                <div className="escape-room__hints">
-                  {room.hints.slice(0, hintsShown).map((hint, i) => (
-                    <div key={i} className="escape-room__hint">
-                      <span className="escape-room__hint-icon">💡</span>
-                      <span className="escape-room__hint-text">{hint}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
+              {hintsPanel}
             </div>
           </div>
         </div>
@@ -578,7 +484,8 @@ export default function EscapeRoomPage() {
                 type="text"
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
-                onKeyDown={handleKeyDown}
+                onKeyDown={e => { if (e.key === 'Enter') handleSubmit(); }}
+                disabled={inputState === 'success'}
                 placeholder="Escribe tu respuesta..."
                 className={`escape-room__input${
                   inputState === 'error' ? ' escape-room__input--error' : ''
@@ -589,7 +496,7 @@ export default function EscapeRoomPage() {
               <button
                 className="escape-room__submit"
                 onClick={handleSubmit}
-                disabled={inputState === 'success'}
+                disabled={inputState === 'success' || !answer.trim()}
               >
                 Comprobar ✓
               </button>
@@ -597,7 +504,7 @@ export default function EscapeRoomPage() {
 
             {/* Feedback */}
             {feedback && (
-              <p
+              <p role="status"
                 className={`escape-room__feedback escape-room__feedback--${
                   inputState === 'success' ? 'success' : 'error'
                 }`}
@@ -606,17 +513,7 @@ export default function EscapeRoomPage() {
               </p>
             )}
 
-            {/* Pistas progresivas */}
-            {hintsShown > 0 && (
-              <div className="escape-room__hints">
-                {room.hints.slice(0, hintsShown).map((hint, i) => (
-                  <div key={i} className="escape-room__hint">
-                    <span className="escape-room__hint-icon">💡</span>
-                    <span className="escape-room__hint-text">{hint}</span>
-                  </div>
-                ))}
-              </div>
-            )}
+            {hintsPanel}
           </div>
         </div>
       </div>

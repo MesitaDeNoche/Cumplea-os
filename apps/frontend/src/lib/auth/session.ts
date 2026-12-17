@@ -28,7 +28,7 @@ export function getSession(): Session | null {
     const data = localStorage.getItem(SESSION_KEY);
     if (!data) return null;
     const session: Session = JSON.parse(data);
-    if (Date.now() > session.expiresAt) {
+    if (session?.authenticated !== true || !Number.isFinite(session.expiresAt) || Date.now() >= session.expiresAt) {
       clearSession();
       return null;
     }

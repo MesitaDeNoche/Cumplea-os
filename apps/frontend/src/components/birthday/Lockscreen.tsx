@@ -50,9 +50,9 @@ export default function Lockscreen() {
   useEffect(() => {
     // Create lockscreen particles
     const container = particlesRef.current;
-    if (container) {
+    if (container && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const colors = ['#c084fc', '#a855f7', '#e9d5ff', '#7c3aed', '#ffffff'];
-      for (let i = 0; i < 40; i++) {
+      for (let i = 0; i < 24; i++) {
         const p = document.createElement('div');
         p.classList.add('particle');
         const size = Math.random() * 5 + 2;
@@ -70,9 +70,15 @@ export default function Lockscreen() {
       }
     }
 
+    const cleanup = () => {
+      if (timerRef.current) clearInterval(timerRef.current);
+      container?.replaceChildren();
+      document.body.classList.remove('locked');
+    };
+
     if (isBirthday()) {
       unlock();
-      return;
+      return cleanup;
     }
 
     document.body.classList.add('locked');
@@ -102,9 +108,7 @@ export default function Lockscreen() {
     updateCountdown();
     timerRef.current = setInterval(updateCountdown, 1000);
 
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-    };
+    return cleanup;
   }, [isBirthday, getBirthday, unlock]);
 
   const handleUnlock = () => {

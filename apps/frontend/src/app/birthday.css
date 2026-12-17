@@ -1552,3 +1552,6 @@ html {
         font-size: 1.4rem;
     }
 }
+
+.photo-modal__image-refresh { animation: photo-refresh .22s ease both; }
+@keyframes photo-refresh { from { opacity: .25; } to { opacity: 1; } }
