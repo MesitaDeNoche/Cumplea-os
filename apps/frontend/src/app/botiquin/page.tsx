@@ -3,7 +3,7 @@
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Navigation from '@/components/layout/Navigation';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const laughItems = [
   'Dato curioso sobre nosotros: tú siempre tienes la razón... incluso cuando dices que no tienes hambre y luego te comes la mitad de mi comida. 😂',
@@ -29,6 +29,12 @@ export default function BotiquinPage() {
   const [supportMode, setSupportMode] = useState<SupportMode>(null);
   const [supportIdx, setSupportIdx] = useState(0);
 
+  useEffect(() => {
+    if (!sosSent) return;
+    const timer = setTimeout(() => setSosSent(false), 6000);
+    return () => clearTimeout(timer);
+  }, [sosSent]);
+
   const handleSOS = async () => {
     if (sosSending || sosSent) return;
     setSosSending(true);
@@ -51,7 +57,6 @@ export default function BotiquinPage() {
       } else {
         setSosSent(true);
         setNota('');
-        setTimeout(() => setSosSent(false), 6000);
       }
     } catch {
       setSosError('No hay conexión en este momento. Intenta de nuevo en unos segundos.');
@@ -86,11 +91,13 @@ export default function BotiquinPage() {
             </p>
           </div>
           <div className="module-page__content">
+            <section className="botiquin__panel" aria-label="Enviar aviso SOS">
             {/* Optional short note */}
             <div className="botiquin__note-wrap">
               <input
                 type="text"
                 className="botiquin__note-input"
+                aria-label="Mensaje opcional para el aviso SOS"
                 placeholder="Mensaje opcional (ej: tuve un día pesado, necesito un abrazo...)"
                 value={nota}
                 maxLength={200}
@@ -108,21 +115,24 @@ export default function BotiquinPage() {
               >
                 {sosSending ? '⏳' : sosSent ? '💜' : 'SOS'}
               </button>
-              <span className="botiquin__sos-label">
+              <span className="botiquin__sos-label" role="status">
                 {sosSending
                   ? 'Enviando aviso a mi celular...'
                   : sosSent
                     ? '¡Aviso enviado! Ya voy para ti 💜'
                     : 'Presiona si necesitas que esté ahí para ti'}
               </span>
-              {sosError && <p className="botiquin__error">{sosError}</p>}
+              {sosError && <p className="botiquin__error" role="alert">{sosError}</p>}
             </div>
+
+            </section>
 
             {/* Support buttons */}
             <div className="botiquin__support-grid">
               <button
                 type="button"
                 className={`botiquin__support-btn${supportMode === 'laugh' ? ' botiquin__support-btn--active' : ''}`}
+                aria-pressed={supportMode === 'laugh'}
                 onClick={() => openSupport('laugh')}
               >
                 😂 Necesito Reírme
@@ -130,6 +140,7 @@ export default function BotiquinPage() {
               <button
                 type="button"
                 className={`botiquin__support-btn${supportMode === 'cheer' ? ' botiquin__support-btn--active' : ''}`}
+                aria-pressed={supportMode === 'cheer'}
                 onClick={() => openSupport('cheer')}
               >
                 💜 Necesito Ánimo
@@ -141,7 +152,7 @@ export default function BotiquinPage() {
                 <h3 className="botiquin__card-title">
                   {supportMode === 'laugh' ? '😂 Para sacarte una sonrisa' : '💜 Un poquito de ánimo para ti'}
                 </h3>
-                <p className="botiquin__card-text">{currentText}</p>
+                <p key={`${supportMode}-${supportIdx}`} className="botiquin__card-text" role="status">{currentText}</p>
                 <button
                   type="button"
                   className="mood-btn"

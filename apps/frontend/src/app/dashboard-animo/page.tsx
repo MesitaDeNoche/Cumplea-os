@@ -91,12 +91,16 @@ export default function DashboardAnimoPage() {
   const [mood, setMood] = useState(2);
   const [messageIndex, setMessageIndex] = useState(0);
   const [hugSent, setHugSent] = useState(false);
+  const [hugSequence, setHugSequence] = useState(0);
   const [history, setHistory] = useState<MoodEntry[]>([]);
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(MOOD_HISTORY_KEY);
-      if (saved) setHistory(JSON.parse(saved));
+      if (saved) {
+        const entries: unknown = JSON.parse(saved);
+        if (Array.isArray(entries)) setHistory(entries.filter((item): item is MoodEntry => !!item && typeof item.emoji === 'string' && typeof item.label === 'string' && typeof item.time === 'string').slice(0, 6));
+      }
     } catch {
       // ignore storage errors
     }
@@ -114,25 +118,15 @@ export default function DashboardAnimoPage() {
     setMessageIndex((prev) => (prev + 1) % currentMood.messages.length);
   };
 
-  const spawnFloatingHearts = () => {
-    const emojis = ['💜', '🤍', '✨', '🫂', '💫'];
-    for (let i = 0; i < 18; i++) {
-      setTimeout(() => {
-        const el = document.createElement('div');
-        el.className = 'unlock-heart';
-        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
-        el.style.left = Math.random() * 100 + 'vw';
-        el.style.animationDuration = Math.random() * 1.3 + 1.2 + 's';
-        document.body.appendChild(el);
-        setTimeout(() => el.remove(), 2600);
-      }, i * 55);
-    }
-  };
+  useEffect(() => {
+    if (!hugSequence) return;
+    const timer = setTimeout(() => setHugSent(false), 3500);
+    return () => clearTimeout(timer);
+  }, [hugSequence]);
 
   const handleSaveAndHug = () => {
-    spawnFloatingHearts();
     setHugSent(true);
-    setTimeout(() => setHugSent(false), 3500);
+    setHugSequence(n => n + 1);
 
     const now = new Date();
     const time = now.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
@@ -202,6 +196,7 @@ export default function DashboardAnimoPage() {
                       key={level.label}
                       type="button"
                       onClick={() => handleSelectMood(i)}
+                      aria-pressed={mood === i}
                       className={`mood-emoji-btn${mood === i ? ' mood-emoji-btn--active' : ''}`}
                     >
                       <span className="mood-emoji-btn__icon">{level.emoji}</span>
@@ -214,7 +209,7 @@ export default function DashboardAnimoPage() {
               {/* Personalized Message Box */}
               <div className="mood-message-box">
                 <span className="mood-message-box__tag">Mensaje para ti</span>
-                <p className="mood-message-box__text">“{currentMessage}”</p>
+                <p key={`${mood}-${messageIndex}`} role="status" className="mood-message-box__text">“{currentMessage}”</p>
 
                 <div className="mood-actions">
                   <button
@@ -241,7 +236,7 @@ export default function DashboardAnimoPage() {
                 </div>
 
                 {hugSent && (
-                  <div className="mood-hug-toast">
+                  <div className="mood-hug-toast" role="status">
                     💜 Guardado con cariño. ¡Te mando un abrazo gigante hasta donde estés!
                   </div>
                 )}
@@ -251,7 +246,7 @@ export default function DashboardAnimoPage() {
             {/* Recent Mood History */}
             {history.length > 0 && (
               <div className="mood-history">
-                <h3 className="mood-history__title">Tus últimos registros de hoy</h3>
+                <h3 className="mood-history__title">Tus últimos registros</h3>
                 <div className="mood-history__list">
                   {history.map((item, idx) => (
                     <span key={`${item.time}-${idx}`} className="mood-history__chip">
@@ -267,6 +262,9 @@ export default function DashboardAnimoPage() {
           </div>
         </div>
       </div>
+      {hugSent && <div key={hugSequence} className="mood-burst" aria-hidden="true">
+        {['💜', '✨', '🤍', '💜', '🫂', '✨', '💜', '🤍'].map((symbol, i) => <span key={i} style={{ left: `${6 + i * 12}%`, animationDelay: `${(i % 3) * .13}s` }}>{symbol}</span>)}
+      </div>}
     </ProtectedRoute>
   );
 }

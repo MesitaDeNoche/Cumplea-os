@@ -4,6 +4,7 @@ import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Navigation from '@/components/layout/Navigation';
 import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 
 const PAGE_SIZE = 48;
 const imageUrl = (name: string) => '/images/boveda/' + encodeURIComponent(name);
@@ -70,6 +71,7 @@ export default function BovedaPage() {
       <Navigation />
       <main className="module-page memory-page">
         <div className="memory-container">
+          <Link href="/dashboard" className="memory-back module-page__back">← Volver al Dashboard</Link>
           <header className="memory-header">
             <span aria-hidden="true">📸</span>
             <h1>Bóveda de Recuerdos</h1>

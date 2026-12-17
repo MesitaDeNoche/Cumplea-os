@@ -3,15 +3,10 @@
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
 import Navigation from '@/components/layout/Navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useEffect, useState } from 'react';
 
 const modules = [
-  {
-    name: 'Página de Cumpleaños',
-    path: '/cumple',
-    icon: '🎂',
-    desc: 'Tu página especial llena de recuerdos, fotos y mensajes de amor.',
-  },
   {
     name: 'Bóveda de Recuerdos',
     path: '/boveda',
@@ -46,7 +41,7 @@ const modules = [
     name: 'Prohibido',
     path: '/prohibido',
     icon: '🚫',
-    desc: 'Zona restringida. Contenido exclusivo y privado.',
+    desc: 'Una sorpresa especial que desbloqueas al completar el Escape Room.',
   },
 ];
 
@@ -55,7 +50,8 @@ const VISITED_KEY = 'visited_modules';
 function getVisited(): string[] {
   if (typeof window === 'undefined') return [];
   try {
-    return JSON.parse(localStorage.getItem(VISITED_KEY) || '[]');
+    const value: unknown = JSON.parse(localStorage.getItem(VISITED_KEY) || '[]');
+    return Array.isArray(value) ? value.filter((path): path is string => typeof path === 'string') : [];
   } catch {
     return [];
   }
@@ -65,7 +61,7 @@ function markVisited(path: string) {
   const visited = getVisited();
   if (!visited.includes(path)) {
     visited.push(path);
-    localStorage.setItem(VISITED_KEY, JSON.stringify(visited));
+    try { localStorage.setItem(VISITED_KEY, JSON.stringify(visited)); } catch { /* storage unavailable */ }
   }
 }
 
@@ -86,29 +82,47 @@ export default function DashboardPage() {
       <Navigation />
       <div className="app-page">
         <div className="dashboard">
-          <div className="dashboard__header">
-            <p className="dashboard__welcome">Bienvenida a tu espacio</p>
-            <h1 className="dashboard__title">Carolina 💜</h1>
-            <p className="dashboard__subtitle">Todo esto fue hecho pensando en ti</p>
-          </div>
-
-          <div className="dashboard__grid">
-            {modules.map((mod) => (
-              <Link
-                key={mod.path}
-                href={mod.path}
-                className="module-card"
-                onClick={() => handleClick(mod.path)}
-              >
-                {!visited.includes(mod.path) && (
-                  <span className="module-card__badge">NUEVO</span>
-                )}
-                <span className="module-card__icon">{mod.icon}</span>
-                <h3 className="module-card__name">{mod.name}</h3>
-                <p className="module-card__desc">{mod.desc}</p>
+          <header className="dashboard-hero">
+            <div className="dashboard-hero__copy">
+              <p className="dashboard__welcome">Bienvenida a tu espacio</p>
+              <h1 className="dashboard__title">Carolina <span aria-hidden="true">💜</span></h1>
+              <p className="dashboard__subtitle">Todo esto fue hecho pensando en ti.</p>
+              <p className="dashboard-hero__message">Date tu tiempo, explora cada rincón y disfruta los pequeños detalles.</p>
+              <Link href="/cumple" className="dashboard-hero__button" onClick={() => handleClick('/cumple')}>
+                🎂 Tu sorpresa de cumpleaños <span aria-hidden="true">→</span>
               </Link>
-            ))}
-          </div>
+            </div>
+            <div className="dashboard-hero__memories" aria-hidden="true">
+              <span className="dashboard-hero__spark dashboard-hero__spark--one">✦</span>
+              <span className="dashboard-hero__spark dashboard-hero__spark--two">♡</span>
+              <div className="dashboard-hero__photo dashboard-hero__photo--back">
+                <Image src="/images/foto19.jpg" alt="" fill sizes="220px" />
+              </div>
+              <div className="dashboard-hero__photo dashboard-hero__photo--front">
+                <Image src="/images/foto13.jpg" alt="" fill sizes="240px" priority />
+              </div>
+              <span className="dashboard-hero__heart">💜</span>
+            </div>
+          </header>
+          <section className="dashboard-explore" aria-labelledby="dashboard-explore-title">
+            <h2 id="dashboard-explore-title">Pequeños rincones para ti</h2>
+            <div className="dashboard__grid">
+              {modules.map(mod => (
+                <Link key={mod.path} href={mod.path} className="module-card" onClick={() => handleClick(mod.path)}>
+                  <span className="module-card__icon" aria-hidden="true">{mod.icon}</span>
+                  <div className="module-card__body">
+                    <h3 className="module-card__name">{mod.name}</h3>
+                    <p className="module-card__desc">{mod.desc}</p>
+                  </div>
+                  <span className="module-card__foot">
+                    {visited.includes(mod.path) ? 'Volver a visitar' : 'Descubrir'}
+                    <span aria-hidden="true">→</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+          <footer className="dashboard-footer" aria-hidden="true">✦ &nbsp; 💜 &nbsp; ✦</footer>
         </div>
       </div>
     </ProtectedRoute>

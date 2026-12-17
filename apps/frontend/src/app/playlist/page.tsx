@@ -179,17 +179,17 @@ export default function PlaylistPage() {
           <div className="playlist-grid">
             {songs.map(song => (
               <button key={song.id} className="song-card" type="button" onClick={() => setSelectedSong(song)}>
-                <div className="song-card__cover">
+                <span className="song-card__cover">
                   <SongCover song={song} />
-                  <div className="song-card__overlay">
+                  <span className="song-card__overlay">
                     <span className="song-card__view-btn">▶ Escuchar y leer</span>
-                  </div>
-                </div>
-                <div className="song-card__info">
-                  <h3 className="song-card__title">{song.titulo}</h3>
-                  <p className="song-card__artist">{song.artista}</p>
+                  </span>
+                </span>
+                <span className="song-card__info">
+                  <span className="song-card__title">{song.titulo}</span>
+                  <span className="song-card__artist">{song.artista}</span>
                   <span className="song-card__listen">▶ Escuchar canción</span>
-                </div>
+                </span>
               </button>
             ))}
           </div>

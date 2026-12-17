@@ -4,6 +4,7 @@ import "./app.css";
 import "./playlist.css";
 import "./boveda.css";
 import "./escape-room.css";
+import "./experience.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 export const metadata: Metadata = {

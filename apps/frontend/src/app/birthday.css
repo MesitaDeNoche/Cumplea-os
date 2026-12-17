@@ -1,13 +1,4 @@
 /* ============================================================
-   RESET & BASE
-============================================================ */
-*, *::before, *::after {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
-
-/* ============================================================
    LOCKSCREEN — Cuenta regresiva
 ============================================================ */
 
@@ -1555,3 +1546,14 @@ html {
 
 .photo-modal__image-refresh { animation: photo-refresh .22s ease both; }
 @keyframes photo-refresh { from { opacity: .25; } to { opacity: 1; } }
+
+/* Delicate finishing touches on the birthday letter and section transitions. */
+.hero__letter { box-shadow: 0 18px 55px rgba(10,0,21,.25), inset 0 1px 0 rgba(243,232,255,.13); }
+.hero__letter-signature { padding-top: .4rem; }
+.hero__cta, .lockscreen__unlock-btn { animation-fill-mode: backwards; }
+@media (max-width: 480px) {
+  .lockscreen__unit { min-width: 0; flex: 1; }
+  .lockscreen__countdown { flex-wrap: nowrap; }
+  .lockscreen__num { font-size: clamp(1.8rem, 9vw, 3rem); }
+  .lockscreen__sep { font-size: clamp(1.6rem, 7vw, 2.7rem); }
+}

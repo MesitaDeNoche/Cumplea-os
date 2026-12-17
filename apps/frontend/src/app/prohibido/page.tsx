@@ -16,6 +16,7 @@ export default function ProhibidoPage() {
   const [keyInput, setKeyInput] = useState('');
   const [keyError, setKeyError] = useState('');
   const [giftOpen, setGiftOpen] = useState(false);
+  const [letterOpen, setLetterOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -199,7 +200,7 @@ export default function ProhibidoPage() {
           </Link>
 
           <div
-            className="module-page__content"
+            className="module-page__content secret-content"
             style={{
               maxWidth: '960px',
               paddingTop: '1.5rem',
@@ -259,7 +260,7 @@ export default function ProhibidoPage() {
               >
                 Estuve cerca de tener
               </h1>
-              <h2
+              <p
                 style={{
                   fontFamily: 'var(--app-font-serif)',
                   fontSize: 'clamp(1.9rem, 4.5vw, 3rem)',
@@ -272,7 +273,7 @@ export default function ProhibidoPage() {
                 }}
               >
                 el amor de mi vida...
-              </h2>
+              </p>
             </div>
 
             {/* Tarjeta principal de video */}
@@ -315,7 +316,33 @@ export default function ProhibidoPage() {
               </div>
             </div>
 
-            {/* Botón limpio debajo del video */}
+            <section className="secret-letter" aria-labelledby="secret-letter-title">
+              <div className="secret-letter__intro">
+                <span className="secret-letter__seal" aria-hidden="true">💌</span>
+                <div>
+                  <h2 id="secret-letter-title">Me gustas</h2>
+                  <p>Unas palabras para ti. Léelas con calma, a tu ritmo.</p>
+                </div>
+              </div>
+              <div className="secret-letter__actions">
+                <button type="button" className="mood-btn mood-btn--primary"
+                  onClick={() => setLetterOpen(open => !open)}
+                  aria-expanded={letterOpen} aria-controls="secret-letter-reader">
+                  {letterOpen ? 'Cerrar carta ↑' : 'Abrir carta 💜'}
+                </button>
+                <a href="/ME%20GUSTAS.pdf" target="_blank" rel="noopener noreferrer" className="mood-btn">
+                  Leer a pantalla completa ↗
+                </a>
+              </div>
+              <div className="secret-letter__reader" id="secret-letter-reader" hidden={!letterOpen}>
+                {letterOpen && <>
+                  <iframe src="/ME%20GUSTAS.pdf#view=FitH" title="Carta Me gustas" loading="lazy" />
+                  <p>Si el visor no se muestra en tu dispositivo, usa la opción de pantalla completa.</p>
+                </>}
+              </div>
+            </section>
+
+            {/* Sorpresa interactiva debajo de la carta */}
             <div
               style={{
                 textAlign: 'center',

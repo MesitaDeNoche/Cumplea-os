@@ -6,7 +6,7 @@ export default function ScrollReveal() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const targets = document.querySelectorAll(
-      '.carousel-section__header, .carousel-wrapper, .carousel-dots, .closing__content, .song-section__content'
+      '.carousel-section__header, .carousel-wrapper, .carousel-dots, .closing__content, .song-section__content, .reminders-section__header, .constellation-section__header, .counter-section__header'
     );
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
